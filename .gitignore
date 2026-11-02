@@ -1,0 +1,16 @@
+# Files Git should never upload
+
+# Python's compiled cache files (rebuilt automatically)
+__pycache__/
+*.pyc
+
+# PyCharm's own settings for this project
+.idea/
+
+# Virtual environments (installed packages, rebuilt from requirements.txt)
+.venv/
+venv/
+
+# Mac and Windows system files
+.DS_Store
+Thumbs.db

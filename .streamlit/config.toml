@@ -1,0 +1,17 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0078d4"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#ffffff"
+showWidgetBorder = true
+borderColor = "#8a8886"
+dataframeBorderColor = "#edebe9"
+dataframeHeaderBackgroundColor = "#faf9f8"
+baseRadius = "0.25rem"
+textColor = "#323130"
