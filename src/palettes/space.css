@@ -1,16 +1,5 @@
-/* PALETTE "space" - Deep Space. A theme in the Appearance menu under the person's name; on when html[data-palette="space"];
-   loaded by src/main.tsx after styles.css.
-   Intent: depth. Deep navy chrome (header + side rail), a visibly slate page (L 0.915) with lighter cool cards that
-   float on soft navy-tinted shadows and no borders, 12px corners, one bright blue accent that also fills the current
-   nav item. Family rule: every neutral leans to hue 255 at C 0.006-0.040 (more chroma than the base system); tone fills
-   sit at L 0.950 / C 0.028 so they still read on the cooler cards; solids are brighter (C 0.15; caution lighter, done and
-   error darker). Table heads are a darker slate band (n-4) with navy text.
-   --brand-mark = --navy: no separate mark here (the accent-filled current item is the only marker; accent is not decor).
-   Motion: --motion 0.9 with an expo ease-out - quick start, long glide, things drift into place like they have mass.
-   Compromise: because the page and cards are not white, the accent is held at L 0.505 to keep 4.5:1 on the slate page
-   and on its wash; "bright" comes from chroma (max in gamut, ~0.19 at hue 259), not lightness.
-   Side menu: dark rail tokens --nav-ink (n-2) for items, --nav-ink2 (n-5) for icons, badge rings and the Live note
-   (the Live note reads in --nav-ink2 on the rail, 8.3:1, instead of the light-page green; its dot keeps --ok-line). */
+/* PALETTE "space" - Deep Space. A theme in the Appearance menu under the person's name; on when
+   html[data-palette="space"]; loaded by src/main.tsx after src/styles. Intent: depth. */
 @layer site {
 html[data-palette="space"] {
   /* --- colour primitives --- */

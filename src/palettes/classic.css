@@ -1,19 +1,5 @@
 /* PALETTE "classic" - NASA Classic. A theme in the Appearance menu; on when html[data-palette="classic"]; loaded by
-   src/main.tsx after styles.css and motion.css.
-   Intent: mission-control crisp. A near-black header with a 3px NASA-red rule under it, a WHITE side menu with a
-   hairline divider on its right edge, a pure white page and cards separated by hairlines rather than shadows,
-   square-ish 4px corners, an ultramarine accent. NASA red is a brand mark only.
-   Family rule: neutrals are almost achromatic (C <= 0.012, hue 262) with wide lightness steps, so every edge is crisp;
-   tone fills sit at L 0.962 / C 0.022, tone text at L 0.41 / C 0.11, solids at L 0.56 / C 0.14 (caution steps lighter,
-   done and error step darker so ok/error stay apart for deuteranopia). Table heads are a light band with ink text (--th-bg = n-2, --th-ink = n-11, 17:1), every table alike.
-   Side menu: items in ink2 (n-9, 9.2:1 on white), icons and the Live note in n-8 (6.0:1), hover a light wash (n-1; 8.6:1),
-   the current item bold ink (n-11, 18.4:1) with the 3px red marker (3.6:1 on white) inset on its left, no fill.
-   Motion: --motion 0.8 with a quart ease-out - instrument-crisp, decisive, nothing lingers. Reduced motion: 0.
-   --brand-mark (NASA red #fc3d1d) is DECORATIVE and lives only on the chrome: (1) the 3px rule under the header,
-   (2) the 3px left marker of the current side-menu item (--nav-current-shadow draws it). Never text on red,
-   never a red fill behind text, never in the content area (where red means error/Rejected).
-   Compromise: brand red (h 33) and error (h 27) are near in hue; they are kept apart by place (chrome vs content) and
-   by character (vivid L 0.65 C 0.23 vs the error tone's dark, muted L 0.41 text / 0.50 solid). */
+   src/main.tsx after src/styles and motion.css. Intent: mission-control crisp. */
 @layer site {
 html[data-palette="classic"] {
   /* --- colour primitives --- */

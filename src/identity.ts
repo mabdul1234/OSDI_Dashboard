@@ -15,7 +15,7 @@
 // otherwise as nobody: it shows a "Sign-in needed" page and no work at all. That is the safe default.
 //
 // p_actor: every change the app saves goes through a database function in supabase/schema.sql (update_proposal,
-// decide_intake, advance_stage, save_workflow, add_file, ...), and store.ts passes the current person's name to it as
+// decide_intake, advance_stage, save_workflow, add_file, ...), and src/store passes the current person's name to it as
 // `p_actor`. The functions check what that person may do, BUT THE NAME IS WHATEVER THE BROWSER SENDS: anyone with the
 // anon key can call them as anyone. That is acceptable for a demo and not for real use. Wiring sign-in therefore has
 // two halves:
@@ -26,7 +26,7 @@
 //      this is demo-grade").
 //
 // HOW TO WIRE REAL SIGN-IN (pick one):
-//   - Supabase Auth (SSO/SAML or email): in store.ts the Supabase client already exists; after sign-in,
+//   - Supabase Auth (SSO/SAML or email): in src/store/backend-live.ts the Supabase client already exists; after sign-in,
 //     `db.auth.getSession()` gives the user's email. Map the email to a PEOPLE name (a table, or an `email` field on
 //     each person in config.ts), resolve it once in src/main.tsx before the app renders, and return it here. Listen
 //     to `db.auth.onAuthStateChange` and reload on sign-out. The anon key then rides with the user's JWT, so the

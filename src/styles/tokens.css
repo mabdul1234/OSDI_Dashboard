@@ -1,0 +1,142 @@
+/* TOKENS: the design system's values (colour primitives, type sizes, spacing, radii, motion). Themes in
+   src/palettes/ override the colour tokens; everything else uses these names, never raw values. */
+@layer site {
+
+:root {
+  /* ===== NAVY BLUEPRINT SYSTEM ===== */
+  --bar: 56px;
+  --menu: 232px;
+
+  /* --- Colour primitives, OKLCH. Neutrals lean toward the NASA navy hue (262). --- */
+  --n-0: oklch(0.995 0.001 262);                   /* #fdfdfe */
+  --n-1: oklch(0.978 0.007 262);                   /* #f5f8fd */
+  --n-2: oklch(0.962 0.010 262);                   /* #eff3f9 */
+  --n-3: oklch(0.940 0.014 262);                   /* #e6ebf5 */
+  --n-4: oklch(0.905 0.018 262);                   /* #d9e0ec */
+  --n-5: oklch(0.860 0.022 262);                   /* #c9d1e0 */
+  --n-6: oklch(0.760 0.024 262);                   /* #a9b2c1 */
+  --n-7: oklch(0.640 0.024 262);                   /* #848d9b */
+  --n-8: oklch(0.530 0.024 262);                   /* #646c7a */
+  --n-9: oklch(0.430 0.026 262);                   /* #48505e */
+  --n-10: oklch(0.330 0.028 262);                  /* #2e3644 */
+  --n-11: oklch(0.230 0.030 262);                  /* #151d2b */
+  --navy: oklch(0.386 0.148 260.7);                  /* #0b3d91 */
+  --accent: oklch(0.545 0.200 260);                /* #1a67e2 */
+  --accent-strong: oklch(0.470 0.190 260);         /* #0251c2 */
+  --accent-wash: oklch(0.955 0.020 260);           /* #e8f1fe */
+  --accent-line: oklch(0.840 0.070 260);           /* #b0ccf9 */
+  --info-bg: oklch(0.965 0.016 245);               /* #ebf5fe */
+  --info-line: oklch(0.800 0.075 245);             /* #95c3eb */
+  --info-text: oklch(0.430 0.100 245);             /* #105483 */
+  --info-solid: oklch(0.580 0.120 245);            /* #3080bc */
+  --ok-bg: oklch(0.965 0.022 152);                 /* #e9f8ec */
+  --ok-line: oklch(0.800 0.075 152);               /* #9acca6 */
+  --ok-text: oklch(0.430 0.100 152);               /* #175f33 */
+  --ok-solid: oklch(0.580 0.120 152);              /* #388e56 */
+  --warn-bg: oklch(0.965 0.022 70);               /* #fdf1e4 */
+  --warn-line: oklch(0.800 0.075 70);             /* #ddb689 */
+  --warn-text: oklch(0.430 0.092 70);             /* #6f4502 */
+  --warn-solid: oklch(0.580 0.120 70);            /* #a76c12 */
+  --caution-bg: oklch(0.965 0.022 95);            /* #f8f4e3 */
+  --caution-line: oklch(0.800 0.075 95);          /* #cdbe86 */
+  --caution-text: oklch(0.430 0.088 95);          /* #5f4f01 */
+  --caution-solid: oklch(0.655 0.120 95);         /* #a88f29 */
+  --error-bg: oklch(0.965 0.016 27);              /* #fef0ee */
+  --error-line: oklch(0.800 0.075 27);            /* #eaaca4 */
+  --error-text: oklch(0.430 0.100 27);            /* #7e3731 */
+  --error-solid: oklch(0.580 0.120 27);           /* #b75b53 */
+  --done-bg: oklch(0.965 0.018 300);               /* #f5f1fe */
+  --done-line: oklch(0.800 0.075 300);             /* #c5b3e8 */
+  --done-text: oklch(0.430 0.100 300);             /* #59417e */
+  --done-solid: oklch(0.480 0.120 300);            /* #694b96 */
+  --slate-bg: oklch(0.965 0.022 225);              /* #e5f7ff */
+  --slate-line: oklch(0.800 0.075 225);            /* #88c9e2 */
+  --slate-text: oklch(0.430 0.080 225);            /* #045871 */
+  --slate-solid: oklch(0.580 0.108 225);           /* #0a87aa */
+  --neutral-bg: oklch(0.962 0.010 262);            /* #eff3f9 */
+  --neutral-line: oklch(0.860 0.022 262);          /* #c9d1e0 */
+  --neutral-text: oklch(0.430 0.026 262);          /* #48505e */
+  --neutral-solid: oklch(0.640 0.024 262);         /* #848d9b */
+  --dv-1: oklch(0.500 0.130 258);                  /* #2f62ac */
+  --dv-2: oklch(0.620 0.090 205);                  /* #3396a0 */
+  --dv-3: oklch(0.520 0.130 295);                  /* #6f57ab */
+  --dv-4: oklch(0.640 0.080 240);                  /* #5d93b8 */
+  --dv-5: oklch(0.560 0.100 335);                  /* #985d8c */
+  --dv-6: oklch(0.400 0.060 255);                  /* #314968 */
+
+  /* --- Semantic colour (what components use). The layout direction is "Quiet + Structured's tinted section heads":
+     almost all neutral, flat, hairlines instead of shadows, a light side menu, section heads on a tinted band. A
+     palette (src/palettes/*.css, html[data-palette]) overrides only this layer and the primitives. --- */
+  --ink: var(--n-11);            /* body text, headings */
+  --ink2: var(--n-9);            /* secondary text, 8:1 */
+  --ink3: var(--n-8);            /* captions, placeholders, 5.2:1 */
+  --page: var(--n-0);            /* behind the sections */
+  --surface: var(--n-0);         /* cards, tables, menus, dialogs */
+  --sunken: var(--n-1);          /* wells */
+  --wash: var(--n-1);            /* hover wash */
+  --line: var(--n-3);            /* hairlines inside cards */
+  --line2: var(--n-5);           /* card and popover borders */
+  --control-line: var(--n-7);    /* input and checkbox borders: 3:1 non-text contrast */
+  --disabled: var(--n-6);
+  --head-bg: var(--n-2);         /* section head band (Structured's tint) */
+  --head-ink: var(--navy);
+  --accent-ink: var(--accent-strong);
+  --card-line: var(--n-4);  --card-shadow: var(--elev-0);
+  --nav-bg: var(--n-0); --nav-edge: 1px solid var(--n-4); --nav-current: var(--accent-wash); --nav-current-ink: var(--accent-strong);
+  --nav-current-shadow: none;
+  /* side-menu ink and hover: palettes with a dark rail set these (Deep Space); the fallbacks are the light menu's */
+  --nav-ink: var(--ink); --nav-ink2: var(--ink2); --nav-hover: var(--wash);
+  --brand-mark: transparent;     /* NASA Classic's red rule and marker; none elsewhere */
+  --nav-focus: var(--accent);    /* focus ring on the side menu (a dark rail sets a light one) */
+  /* a proposal's parent list: a lighter version of the current item's cue */
+  --nav-parent: var(--nav-hover); --nav-parent-shadow: inset 2px 0 0 var(--nav-ink2);
+  --on-dark-line: oklch(1 0 0 / 0.45);   /* button edges on the dark header */
+  --on-dark-hover: oklch(1 0 0 / 0.12);  /* hover wash on the dark header */
+  --th-bg: var(--n-1); --th-ink: var(--ink2);   /* every table head: a light band in every palette */
+  --head-rule: none; --section-gap-extra: 0px;
+  --warn-wash: var(--warn-bg); --warn-ink: var(--warn-text);
+  --error-ink: var(--error-text); --ok-ink: var(--ok-text);
+
+  /* --- Type: six steps, each a size, weight, line-height and tracking --- */
+  --fs-micro: 0.75rem;    --lh-micro: 1rem;       --fw-micro: 600;   --ls-micro: 0.02em;     /* tags, labels, counts */
+  --fs-small: 0.875rem;   --lh-small: 1.25rem;    --fw-small: 400;   --ls-small: 0.005em;    /* tables, app body */
+  --fs-body: 1rem;        --lh-body: 1.5rem;      --fw-body: 400;    --ls-body: 0;           /* reading text, inputs */
+  --fs-heading: 1.125rem; --lh-heading: 1.625rem; --fw-heading: 600; --ls-heading: -0.01em;  /* card and stage heads */
+  --fs-title: 1.375rem;   --lh-title: 1.75rem;    --fw-title: 650;   --ls-title: -0.015em;   /* section titles */
+  --fs-display: 1.75rem;  --lh-display: 2.125rem; --fw-display: 700; --ls-display: -0.02em;  /* page titles */
+
+  /* --- Space: a 4px scale. --s-half (2px) only for hairline offsets inside controls. --- */
+  --s-half: 2px; --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+  --s-10: 40px; --s-12: 48px; --s-14: 56px;
+  --section-gap: var(--s-6);     /* between sections on a page */
+  --card-pad: var(--s-5);
+
+  /* --- Radius: one scale --- */
+  --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --radius: var(--r-sm);         /* cards, tables, panels, alerts, dialogs */
+  --radius-sm: var(--r-sm);      /* buttons, inputs, menu items */
+
+  /* --- Elevation: flat, card, popover. Shadows tinted with the ink, never black. --- */
+  --elev-0: none;
+  --elev-1: 0 1px 2px oklch(0.23 0.03 262 / 0.06), 0 1px 3px oklch(0.23 0.03 262 / 0.08);
+  --elev-2: 0 8px 24px oklch(0.23 0.03 262 / 0.14), 0 2px 6px oklch(0.23 0.03 262 / 0.08);
+  --shadow-1: var(--elev-1);     /* card */
+  --shadow-pop: var(--elev-2);   /* popover, menu, toast, dialog */
+  --shadow-edge: 8px 0 8px -8px oklch(0.23 0.03 262 / 0.25);   /* pinned table columns, once scrolled sideways */
+
+  /* --- Motion: named transitions only. All off under prefers-reduced-motion. --- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* entering, responding */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* moving on screen */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);          /* leaving */
+  --motion: 0.85;                                   /* multiplier for durations (each palette sets its own) */
+  --t-press: calc(120ms * var(--motion));
+  --t-pop-in: calc(150ms * var(--motion));   --t-pop-out: calc(100ms * var(--motion));
+  --t-toast-in: calc(200ms * var(--motion)); --t-toast-out: calc(150ms * var(--motion));
+  --t-expand: calc(200ms * var(--motion));
+  --t-advance: calc(300ms * var(--motion));
+  --t-list: calc(200ms * var(--motion));
+  --t-page: calc(180ms * var(--motion));
+  --t-color: calc(150ms * var(--motion));           /* hover colour on buttons and links (never table rows) */
+}
+
+}

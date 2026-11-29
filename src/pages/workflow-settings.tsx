@@ -2,13 +2,13 @@
 // ones that end with a decision; pick each stage's fields (required or suggested) and the work types it applies to.
 // Saving stores a new version in the database (the same for everyone, everywhere) and logs it; proposals in a renamed
 // or moved stage follow it, and the ones in a removed stage go where the Core Team says.
-import { dashed } from "./logic";
+import { dashed } from "../logic";
 import { useState } from "react";
-import { DEFAULT_WORKFLOW, FIELDS, StageDecision, StageDef, WORK_TYPES, WorkflowDef, stageLabel } from "./config";
-import { Icon, Message, Pills } from "./components";
-import { LoadError, PageProps, errorText } from "./pages";
-import { saveWorkflow, useStageCounts, useWorkflowDef, useWorkflowHistory } from "./store";
-import { stageField } from "./workflow-rules";
+import { DEFAULT_WORKFLOW, FIELDS, StageDecision, StageDef, WORK_TYPES, WorkflowDef, stageLabel } from "../config";
+import { Icon, Message, Pills } from "../components";
+import { LoadError, PageProps, errorText } from "./shared";
+import { saveWorkflow, useStageCounts, useWorkflowDef, useWorkflowHistory } from "../store";
+import { stageField } from "../workflow-rules";
 
 const DECISIONS: [StageDecision, string][] = [
   ["none", "No decision: it moves on when ready"],

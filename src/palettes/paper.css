@@ -1,14 +1,5 @@
-/* PALETTE "paper" - Paper. A theme in the Appearance menu under the person's name; on when html[data-palette="paper"];
-   loaded by src/main.tsx after styles.css.
-   Intent: calm reading. Warm off-white page and paper cards (hue ~80, C <= 0.016), ink-navy text, a slim ink-navy
-   header, a LIGHT side rail on the page colour with a hairline edge, borders and a 1px paper-edge shadow instead of
-   lift, a muted blue accent. Family rule: low chroma everywhere - light neutrals warm (h 70-85), dark neutrals ink-navy
-   (h 262, C <= 0.05); tone fills L 0.955 / C 0.016, text L 0.42 / C 0.07, solids L 0.57 / C 0.09 (the quietest tags;
-   caution lighter, done and error darker).
-   --brand-mark = --navy (ink): a quiet 2px ink marker on the current nav item; under the header it is invisible.
-   Motion: --motion 1 with a cubic ease-out and a sine-like in-out - unhurried, no snap, no overshoot.
-   Compromise: low-chroma status solids sit closer together for colour-blind viewers (see report); tags always keep
-   their text label, and caution/done keep their lightness steps. */
+/* PALETTE "paper" - Paper. A theme in the Appearance menu under the person's name; on when
+   html[data-palette="paper"]; loaded by src/main.tsx after src/styles. Intent: calm reading. */
 @layer site {
 html[data-palette="paper"] {
   /* --- colour primitives --- */

@@ -1,0 +1,473 @@
+/* LAYOUT: the final layout of every screen, refining the files before it: the shell (logo, Prototype tag, menus),
+   toolbars, the Dashboard, Tasks, and the work item page (quick-info and field boxes, Missing Info, the stage
+   tracker, decisions, theme bands). Later rules here win over the same selectors in earlier files. */
+@layer site {
+
+.card:not(.workflow){ border-width: 1px 0 0; border-radius: 0; background: transparent; padding-left: 0; padding-right: 0;
+  box-shadow: var(--elev-0); }
+.table-wrap { box-shadow: none; }
+.card:has(> .card-title):not(.workflow) { border-top-width: 0; }
+.card > .card-title { font-size: var(--fs-heading); margin: 0 0 var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--radius-sm); }
+.card > .card-title .badge.plain { background: var(--surface); }
+.menu-item.usa-current, .menu-item.parent { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+/* --- App shell: header ------------------------------------------------------------------------------------------ */
+/* NASA Classic's brand mark: a 3px red rule under the header (transparent in palettes without one) */
+.top-bar.usa-header { box-shadow: inset 0 -3px 0 var(--brand-mark); }
+.top-bar .popover-panel { color: var(--ink); }
+.title-short { display: none; }
+.person-list { list-style: none; margin: 0; padding: 0; }
+.person-option { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); width: 100%; min-height: var(--s-8);
+  padding: var(--s-1) var(--s-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: inherit;
+  font-size: var(--fs-small); line-height: var(--lh-small); text-align: left; cursor: pointer; transition: background-color var(--t-color) ease; }
+.person-option:hover { background: var(--wash); }
+.person-option-role { font-size: var(--fs-micro); color: var(--ink2); }
+.person-option[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent-ink); font-weight: var(--hds-font-weight-semibold); }
+.person-option[aria-pressed="true"] .person-option-role { color: var(--accent-ink); }
+.top-bar .popover-panel :focus-visible { outline-color: var(--accent); }
+.icon-only.usa-button.on-dark { padding: 0 var(--s-2); }
+.top-bar .usa-button.on-dark[aria-expanded="true"], .top-bar .usa-button.on-dark.on { box-shadow: inset 0 0 0 2px var(--surface); }
+
+/* The person and Appearance menu: "Viewing as" (the demo switcher) and the palette radio group */
+.header-submit.usa-button.on-dark { gap: var(--s-1); font-size: var(--fs-small); }
+.person-btn.usa-button.on-dark { gap: var(--s-1); max-width: calc(var(--s-14) * 6); font-size: var(--fs-small); }
+.person-btn .person-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-role { font-weight: var(--hds-font-weight-normal); }
+.person-panel { width: calc(var(--s-14) * 6); max-width: calc(100vw - 2 * var(--s-4)); padding: var(--s-3); }
+.menu-head { display: block; margin: 0 0 var(--s-1); font-size: var(--fs-micro); line-height: var(--lh-micro);
+  font-weight: var(--fw-micro); letter-spacing: var(--ls-micro); color: var(--ink2); }
+.appearance { margin: var(--s-3) 0 0; padding: var(--s-3) 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.appearance legend { float: left; width: 100%; padding: 0; }
+.appearance-option { clear: both; display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-8); padding: 0 var(--s-1);
+  border-radius: var(--radius-sm); cursor: pointer; font-size: var(--fs-small); }
+.appearance-option:hover { background: var(--wash); }
+.appearance-option input { width: var(--s-4); height: var(--s-4); margin: 0; accent-color: var(--accent); }
+.appearance-option input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The gear: Settings for the Core Team */
+.gear-panel { min-width: calc(var(--s-14) * 4); padding: var(--s-2); }
+.gear-panel .menu-head { padding: 0 var(--s-2); }
+.gear-list { list-style: none; margin: 0; padding: 0; }
+.gear-more { margin-top: var(--s-1); padding-top: var(--s-1); border-top: 1px solid var(--line); }
+.gear-item { display: flex; align-items: center; gap: var(--s-2); width: 100%; padding: var(--s-2); border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--ink); font: inherit; font-size: var(--fs-small); line-height: var(--lh-small); text-align: left;
+  text-decoration: none; cursor: pointer; transition: background-color var(--t-color) ease; }
+.gear-item .icon { color: var(--ink2); }
+.gear-item:hover { background: var(--wash); color: var(--ink); }
+.gear-item[aria-current="page"] { color: var(--accent-ink); font-weight: var(--hds-font-weight-semibold); }
+
+/* --- Pages: a heading row with the page's one primary action --- */
+/* focus moves here on a page change, for screen readers and keyboards: no box (HDS's unlayered :focus wins without !important) */
+#main-content h1[tabindex="-1"]:focus { outline: none !important; }
+#main-content h1[tabindex="-1"]:focus::before { content: none; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-2); }
+.page-head h1 { margin: 0; }
+.back-link { display: inline-flex; align-items: center; gap: var(--s-1); margin-bottom: var(--s-2); font-size: var(--fs-small); }
+.new-proposal { margin-bottom: var(--s-4); }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.new-proposal .submit-actions { margin-top: var(--s-6); }
+.new-proposal .required-note { margin: var(--s-2) 0 0; }
+
+/* --- Portfolio and the Archive: the scope switches beside the heading; one toolbar row; More
+   filters below it --- */
+.scope-switches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); }
+.filter-row.has-end .search.usa-input { flex: 1 1 160px; width: auto; min-width: 140px; }
+/* the row's labels say what each button does: the leading filter and menu icons go, so it fits one line */
+.filter-row.has-end .popover > .btn > .icon:first-child { display: none; }
+.toolbar-end { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+.toolbar-end .new-proposal-btn.usa-button { display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-8); margin: 0;
+  padding: 0 var(--hds-spacing-1-5); white-space: nowrap; }
+.more-row { margin-top: calc(-1 * var(--s-1)); }
+.more-row:not(.open) { display: none; }
+.filter-note { margin: 0 0 var(--s-2); }
+.own-pending { margin-bottom: var(--s-3); }
+.no-match .btn-tertiary { margin-left: var(--s-1); }
+/* SFA Priority's SFA picker sits inside its header: clicks on it don't sort or drag */
+.th-extra { display: inline-flex; vertical-align: middle; margin-left: var(--s-1); cursor: default; }
+.th-extra .priority-sfa .usa-select { height: var(--s-6); margin: 0; padding: 0 var(--s-6) 0 var(--s-1); font-size: var(--fs-micro);
+  line-height: var(--lh-micro); background-position: right var(--s-1) center; background-color: var(--surface); }   /* 3.9-4.1:1 */
+
+   /* shrinks: never widens the panel */
+/* A popover is never wider than the screen less its gutters, so the keep-on-screen nudge always has room (phones) */
+.popover-panel { max-width: min(420px, calc(100vw - 2 * var(--s-4))); }
+
+@media (max-width: 700px) {
+  /* search full width, then one row: Filters (n) · New Item */
+  .filter-row.has-end .search.usa-input { order: -3; flex-basis: 100%; }
+  .filter-row.has-end { gap: var(--s-2); }
+  html .filter-row.has-end > .filters-toggle.btn.usa-button { order: -2; margin-bottom: 0; }
+  .filter-row.has-end > .toolbar-end { order: -1; margin-left: 0; }
+  .columns-slot, .more-filters.usa-button { display: none; }
+  .more-row, .more-row:not(.open) { display: none; }
+  .more-row.shown { display: flex; }
+  .toolbar-end .new-proposal-btn.usa-button { background: transparent; color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-ink); }
+  .active-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .active-bar > * { flex: none; }
+}
+
+/* --- Phones and touch (the shell) --------------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .top-bar .demo-bar { gap: var(--s-1); }
+  .title-short { display: inline; }
+  .sidebar.single .sidebar-foot { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); margin-top: var(--s-2); }
+  .person-btn.usa-button.on-dark { max-width: none; flex: 0 1 auto; min-width: 0; }
+  .toast-stack { right: var(--s-4); left: var(--s-4); width: auto; max-height: calc(100dvh - var(--bar) - var(--s-14) - 3 * var(--s-4)); }
+}
+@media (pointer: coarse) {
+  .person-btn.usa-button.on-dark, .person-option, .appearance-option, .person-panel { font-size: var(--fs-body); }
+  .top-bar .usa-button.on-dark, .gear-item, .person-option, .appearance-option, .menu-toggle.btn.usa-button { min-height: 44px; }
+  .toast-close.icon-btn { width: 44px; height: 44px; }
+}
+
+/* --- Proposal page: three tiers. Header facts; the Workflow (tracker on top, the
+   current stage under it); reference sections. All spacing on the 4px scale. ---------------------------------------- */
+/* Focus lands on the title when the page opens (the page puts it there, for screen readers): no ring for that. HDS's
+   unlayered :focus outline and its focus-visible ::before mask need !important / content: none to be overruled. */
+.proposal-page h1[tabindex="-1"]:focus { outline: none !important; }
+.proposal-page h1[tabindex="-1"]:focus::before { content: none; }
+.proposal-page h1 { margin-bottom: var(--s-1); overflow-wrap: anywhere; }
+.proposal-page .btn-tertiary.back { margin-bottom: var(--s-1); }
+.proposal-head { margin-bottom: var(--s-1); }
+   /* the meta line shares the tags' line when it fits */
+/* While a field has focus, the page keeps it clear of the fixed header and the pinned section bar (WCAG 2.4.11) */
+html:has(.proposal-page) { scroll-padding-top: calc(var(--bar) + var(--s-12)); }
+/* Key facts: one dense row, label over value (wraps only when the window is too narrow for it) */
+
+.proposal-head .fact { padding: 0; min-width: 0; }
+.proposal-head .fact .f-label { margin: 0 0 var(--s-half); }
+
+.fact-link.link-button { font-weight: inherit; color: var(--accent-ink); }
+
+@media (max-width: 700px) {
+  
+  
+  /* Phones: four facts, then "More (n)" for the rest */
+  .proposal-head .fact[data-phone-order="1"] { order: 1; }
+  .proposal-head .fact[data-phone-order="2"] { order: 2; }
+  .proposal-head .fact[data-phone-order="3"] { order: 3; }
+  .proposal-head .fact[data-phone-order="4"] { order: 4; }
+  
+  
+  
+}
+.proposal-page .section-nav { margin-bottom: var(--s-2); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* one line; swipe or scroll for the rest */
+.proposal-page > .usa-alert.msg { margin-bottom: var(--s-4); }
+/* Long words and pasted notes never push the page sideways */
+.proposal-page .f-value, .proposal-page .activity-note, .proposal-page .return-intake, .proposal-page .usa-alert__text { overflow-wrap: anywhere; }
+.proposal-page .f-value .bubble { white-space: normal; max-width: 100%; height: auto; overflow-wrap: anywhere; }
+
+/* Workflow: one card on the surface colour. The tracker is its first band, the stages run edge to edge under it */
+.workflow.card { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--radius); box-shadow: var(--card-shadow);
+  padding: var(--s-2) 0 0; overflow: clip; }
+.workflow .stage-card { margin: 0; padding: 0 var(--s-4) var(--s-2); border: 0; background: transparent; box-shadow: none; }
+
+.workflow .stage-card .send-back, .workflow .stage-card .send-back-open { margin-left: auto; }
+.workflow .wf-list.usa-accordion { border: 0; border-top: 1px solid var(--line2); border-radius: 0; box-shadow: none; background: transparent; }
+.send-back-open.btn-tertiary { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-small); padding: var(--s-1) 0; }
+.wf-head.usa-accordion__button { padding: var(--s-1) var(--s-4) !important; line-height: var(--lh-small) !important; min-height: var(--s-8); }
+@media (pointer: coarse) { .wf-head.usa-accordion__button { min-height: 44px; } }
+/* A finished stage is one line: mark, name, tags, "Reached … by …" on the right, status, count, chevron */
+.wf-head .wf-sub { margin: 0 0 0 auto; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.wf-head .wf-sub + .wf-status { margin-left: var(--s-4); min-width: 0; }
+.wf-head .wf-name { flex: none; }
+/* The stage panel: warnings, the fields, the decision, the actions */
+.wf-panel .usa-alert.msg { margin: 0 0 var(--s-2); }
+.wf-panel .wf-gaps { margin: 0 0 var(--s-2); font-size: var(--fs-small); }
+.wf-gaps .gap-flag { margin: 0; font-size: var(--fs-small); }
+.wf-panel .grid2 { column-gap: var(--s-6); }
+.wf-panel .input-box { margin-bottom: var(--s-3); }
+@media (max-width: 1023px) { .wf-panel .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.gate-box { margin: 0 0 var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.gate-box .input-box { margin-bottom: var(--s-2); }
+
+.gate-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--s-14) * 4), 1fr)); column-gap: var(--s-6);
+  padding-top: var(--s-3); border-top: 1px solid var(--line); margin-bottom: var(--s-2); }
+.gate-group > .grid2, .gate-group > .gate-box, .gate-group > .gate-box > .grid2 { display: contents; }
+.gate-group > .grid2 > div { min-width: 0; }
+/* The decision: every choice visible, a radio group drawn as segmented buttons (arrow keys move between them) */
+.decision-choices { border: 0; margin: 0 0 var(--s-2); padding: 0; min-width: 0; grid-column: 1 / -1; }
+/* wide windows: the gate's field, the decision and the note on one row */
+@media (min-width: 1280px) {
+  .gate-group { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+  .gate-group .decision-choices { grid-column: auto; }
+  .gate-group .segment-choice { padding: 0 var(--s-2); }
+}
+.decision-choices legend { padding: 0; margin: 0 0 var(--s-1); }
+.segmented { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.segment-choice { position: relative; display: inline-flex; align-items: center; min-height: var(--s-10); padding: 0 var(--s-3);
+  border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);
+  font-size: var(--fs-small); font-weight: var(--hds-font-weight-semibold); cursor: pointer; }
+.segment-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segment-choice span { display: inline-flex; align-items: center; gap: var(--s-1); }
+.segment-choice:hover { background: var(--wash); border-color: var(--accent-ink); }
+.segment-choice.on { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-ink); font-weight: var(--hds-font-weight-semibold); }   /* tinted, so the stage's primary stays the only solid button */
+.segment-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wf-actions { margin-top: var(--s-1); gap: var(--s-2) var(--s-4); }
+.wf-actions .btn-tertiary.usa-button--unstyled, .section-head > .btn-tertiary.usa-button--unstyled { display: inline-flex; align-items: center; gap: var(--s-1); }
+.section-head > .btn-tertiary { margin-left: auto; }
+.skip-box { margin: 0 0 var(--s-3); padding-top: 0; border-top: 0; }
+@media (max-width: 700px) {
+  /* a finished stage: status and chevron stay at the right of the name line; "Reached … by …" is the line under it */
+  .wf-head.usa-accordion__button { flex-wrap: wrap; row-gap: 0; }
+  .wf-head .wf-name { flex: 1 1 0; min-width: 0; }
+  .wf-head .wf-sub { order: 10; flex: 1 0 100%; width: 100%; margin: 0; padding-left: calc(var(--s-6) + var(--s-3)); white-space: normal; }
+  /* the current stage's actions stay in reach while its form scrolls (one row: the primary, then its text button) */
+  .wf-panel.current .wf-actions { position: sticky; bottom: 0; z-index: 2; margin: var(--s-2) calc(-1 * var(--s-4)) 0; padding: var(--s-2) var(--s-4);
+    background: var(--surface); border-top: 1px solid var(--line); }
+  .wf-panel.current .wf-actions.decide { flex-wrap: nowrap; gap: var(--s-3); }
+  .wf-actions.decide .btn-tertiary.usa-button--unstyled { white-space: normal; text-align: left; }
+  /* ...and whatever has focus stays clear of that bar */
+  html:has(.wf-panel.current .wf-actions) { scroll-padding-bottom: calc(var(--s-14) + var(--s-4)); }
+  /* the tracker's step buttons reach up into the header row (to cover their counters): keep Send back clear of them */
+  
+}
+
+/* The in-page confirm (rejecting at a decision, denying at intake, recording an Outcome): a popover-style panel */
+.inline-confirm { margin: var(--s-3) 0 0; padding: var(--s-3) var(--s-4); max-width: 64ch; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line2); border-radius: var(--radius); box-shadow: var(--shadow-pop); }
+.confirm-title { margin: 0 0 var(--s-1); font-weight: var(--hds-font-weight-semibold); font-size: var(--fs-small); line-height: var(--lh-small); }
+.confirm-text { margin: 0 0 var(--s-3); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink2); }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* Reference fields: label over value on the 4px scale; the "Stage N ›" link sits on the label row */
+.field-grid { row-gap: var(--s-3); column-gap: var(--s-6); }
+.field-grid .f-label { margin: 0 0 var(--s-half); }
+.field-grid .f-value { margin: 0; }
+.field-view .f-value .bubble { margin: 0 var(--s-1) var(--s-1) 0; }
+
+.wf-link.link-button { margin: 0; font-size: var(--fs-micro); color: var(--accent-ink); text-decoration-color: var(--n-6); }
+.wf-link.link-button:hover { text-decoration-color: currentColor; }
+/* Small links still give a 24px target (WCAG 2.5.8) */
+.proposal-page :is(.wf-link, .fact-link, .score-toggle, .activity-more, .send-back-open, .file-name).link-button,
+.proposal-page .send-back-open, .proposal-page .wf-gaps .link-button { display: inline-flex; align-items: center; min-height: var(--s-6); }
+.stage-track .step { min-height: var(--s-6); }
+
+/* HITS scorecard: a summary line; the criteria open on request (or while editing) */
+.score-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: var(--s-2) 0 0; }
+.domain-average { font-size: var(--fs-small); color: var(--ink2); }
+.domain-average b { color: var(--ink); margin-left: var(--s-1); }
+.score-toggle.link-button { font-size: var(--fs-small); }
+#scorecard { padding-top: var(--s-2); }
+
+/* Intake review, Reopen, Return to Intake: where the stage panel would be */
+.intake-note { margin-top: var(--s-3); }
+.intake-review .btn.primary { margin-top: var(--s-1); }
+
+/* Files: the note is a caption; add files or a link on one row, the share box under it */
+
+.file-add { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+.file-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); width: 100%; }
+.file-add-row .file-link-form { flex: 1 1 auto; min-width: 0; }
+.file-add .share-check { flex-basis: auto; }
+
+/* Activity Log: each change on one line (the whole change in its tooltip) */
+.activity-changes li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-more { font-size: var(--fs-small); margin-top: var(--s-2); }
+
+/* The section bar: one line you swipe or scroll, faded at the right edge while more links wait */
+.proposal-page .section-nav:not([data-end]) { mask-image: linear-gradient(to right, black calc(100% - var(--s-8)), transparent); }
+
+/* Text fields: the app's 2px ring. HDS's own focus rule is unlayered, so it needs !important to be overruled. */
+.usa-input:focus, .usa-select:focus, .usa-textarea:focus { outline: 2px solid var(--accent) !important; outline-offset: 0 !important; }
+
+/* Workflow editor: its icon buttons line up with the 36px selects and buttons beside them (consistency pass) */
+.wf-editor .icon-btn { width: calc(var(--s-8) + var(--s-1)); height: calc(var(--s-8) + var(--s-1)); }
+
+/* --- Header: the logo before the title --- */
+.top-title { display: flex; align-items: center; gap: 12px; }
+.top-logo { height: 36px; width: auto; display: block; }
+.section-nav { z-index: 8; }
+
+/* --- Dashboard --- */
+.intake-alert-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; width: 100%; }
+.intake-alert-row b { font-size: 1.05rem; }
+.intake-alert .usa-alert__text { width: 100%; }
+.review-btn.usa-button { margin: 0; height: 36px; padding: 0 18px; display: inline-flex; align-items: center; }
+.status-summary { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); align-items: center; gap: 40px;
+  padding: 16px 24px 24px; }
+.status-summary .donut-cell { display: flex; justify-content: center; align-items: center; padding: 0; }
+.status-summary .donut-cell svg { width: 280px; height: 280px; max-width: 100%; }
+.status-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.status-tiles .status-tile { border: 1px solid var(--line); border-left-width: 1px; border-radius: var(--radius); background: var(--sunken);
+  padding: 20px 22px; }
+.status-tiles .status-tile .t { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.status-tiles .status-tile .t i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.status-tiles .status-tile .n { font-size: 2.75rem; line-height: 1.1; font-weight: 700; margin-top: 10px; padding-left: 24px; color: var(--ink); }
+.status-tiles .status-tile.budget { grid-column: span 2; }
+.status-tiles .budget-dot { background: var(--accent); }
+.two-col .card { min-height: 100%; }
+@media (max-width: 1180px) {
+  .status-summary { grid-template-columns: 1fr; gap: 24px; }
+  .status-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .status-tiles { grid-template-columns: 1fr; }
+  .status-tiles .status-tile.budget { grid-column: auto; }
+}
+
+/* --- Tasks: one table per kind of task --- */
+.task-group { margin: 0 0 32px; }
+.task-title { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; margin: 8px 0 12px; }
+.task-title .badge.plain { background: var(--surface); border: 1px solid var(--line); }
+.task-empty { margin: 0 0 8px; }
+.queue-empty { margin-top: 16px; }
+
+/* --- Toolbars: search first, filters, More Filters, Edit Filters, then Edit Columns and New Item at the right --- */
+.filter-row .search.usa-input { order: 0; }
+.filter-layout { display: flex; flex-direction: column; gap: 6px; min-width: 240px; padding: 4px; }
+.filter-layout .active-label { font-weight: 700; margin-bottom: 4px; }
+
+/* --- Work item page --- */
+.proposal-head { margin-bottom: 12px; }
+.proposal-eyebrow { margin: 12px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); }
+.proposal-page .proposal-head h1 { font-size: 2.5rem; line-height: 1.15; margin: 4px 0 8px; }
+.proposal-page .detail-section, .proposal-page .workflow.card { margin-top: 28px; margin-bottom: 0; }
+.proposal-page .detail-section.card, .proposal-page .workflow.card { padding: 24px 28px; }
+.proposal-page .section-head { margin-bottom: 16px; }
+.proposal-page .section-head h2 { font-size: 1.6rem; margin: 0; }
+
+/* Missing info, under the title */
+.missing-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 16px; padding: 12px 16px;
+  border: 1px solid var(--warn-line); border-left-width: 6px; background: var(--warn-bg); color: var(--warn-text); border-radius: var(--radius); }
+.missing-head { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.missing-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.missing-item { border: 1px solid var(--warn-line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 14px;
+  font: inherit; font-weight: 600; cursor: pointer; }
+.missing-item:hover, .missing-item:focus-visible { text-decoration: underline; }
+.missing-stage { font-weight: 400; color: var(--ink2); margin-left: 4px; font-size: 0.85em; }
+
+/* Quick info: a labelled box per fact, value underneath */
+.qi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 0 0 24px; }
+.qi-box { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; display: flex; flex-direction: column; }
+.qi-label { background: var(--label-bg, var(--th-bg)); color: var(--label-ink, var(--th-ink)); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; padding: 8px 14px; }
+.qi-value { padding: 12px 14px; font-size: 1.15rem; font-weight: 700; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.qi-value .bubble, .qi-value .score-chip { font-size: 0.95rem; }
+.qi-value .link-button { font-weight: 700; }
+
+/* Every field on the page: a title box with its value underneath */
+.proposal-page .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.proposal-page .field-view { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; margin: 0; }
+.proposal-page .field-view.wide { grid-column: 1 / -1; }
+.proposal-page .field-view > .f-label, .rank-panel > .f-label {
+  background: var(--label-bg, var(--th-bg)); color: var(--label-ink, var(--th-ink)); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 9px 14px; margin: 0; }
+
+.proposal-page .field-view > .f-value { padding: 12px 14px; margin: 0; font-size: 1rem; color: var(--ink); }
+.proposal-page .field-view .f-value .bubble { margin: 0 6px 6px 0; }
+.rank-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; margin: 0 0 14px; }
+.rank-panel .rank-row { padding: 10px 14px; }
+.proposal-page .sub-head { font-size: 1.2rem; margin: 24px 0 10px; }
+.proposal-page .compare-wrap { margin-bottom: 16px; }
+
+/* The Workflow: a centred row of numbered steps (green done, yellow current) */
+.stage-card, .workflow .stage-card { isolation: isolate; padding: 8px 0 4px; }
+.stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stage-heading { font-size: 1.15rem; margin: 0; }
+.stage-steps { list-style: none; margin: 24px auto 12px; padding: 0; display: flex; justify-content: center; max-width: 1100px; }
+.stage-step { display: block; flex: 1 1 0; position: relative; text-align: center; min-width: 0; margin: 0; }
+.stage-step::before { content: ""; position: absolute; top: 22px; left: calc(-50% + 28px); right: calc(50% + 28px); height: 4px;
+  border-radius: 2px; background: var(--n-5); }
+.stage-step:first-child::before { display: none; }
+.stage-step.done::before, .stage-step.current::before, .stage-step.stopped::before { background: var(--ok-solid); }
+.stage-step .step { background: none; border: 0; padding: 0 6px; margin: 0; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 10px; width: 100%; font: inherit; color: var(--ink); }
+.step-num { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
+  font-size: 1.2rem; background: var(--surface); border: 3px solid var(--n-5); color: var(--ink2); }
+.stage-step.done .step-num { background: var(--ok-solid); border-color: var(--ok-solid); color: var(--surface); }
+.stage-step.current .step-num { background: var(--caution-solid); border-color: var(--caution-solid); color: var(--n-11);
+  box-shadow: 0 0 0 5px var(--caution-bg); }
+.stage-step.stopped .step-num { background: var(--error-solid); border-color: var(--error-solid); color: var(--surface); }
+.stage-step.na { opacity: 0.45; }
+.step-name { font-size: 0.95rem; font-weight: 600; line-height: 1.3; max-width: 160px; }
+.stage-step.current .step-name { font-weight: 800; }
+.stage-step .step:hover .step-num, .stage-step .step:focus-visible .step-num { outline: 2px solid var(--accent); outline-offset: 3px; }
+.stage-step .gap-flag { font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; }
+.wf-list { margin-top: 12px; }
+.wf-status.decided b { color: var(--ok-text); }
+.wf-panel { padding: 16px 20px 20px; }
+.intake-panel .field-grid { margin-bottom: 12px; }
+.workflow-pending .stage-card { padding-top: 0; }
+@media (max-width: 760px) {
+  .stage-steps { flex-wrap: wrap; row-gap: 16px; }
+  .stage-step { flex: 0 0 33%; }
+  .stage-step::before { display: none; }
+  .proposal-page .proposal-head h1 { font-size: 1.8rem; }
+}
+
+/* --- Public pages: the QR code's purpose --- */
+.qr-purpose { max-width: 560px; margin: 8px auto 4px; padding: 10px 14px; border-radius: var(--radius); background: var(--info-bg);
+  color: var(--info-text); border: 1px solid var(--info-line); font-size: 0.95rem; text-align: left; }
+.public-bar .top-title { display: flex; align-items: center; gap: 12px; }
+
+/* Stage colours, the same in the step row and the stage list: done green, current yellow */
+:root { --stage-current: oklch(0.86 0.16 92); }
+.stage-step.current .step-num { background: var(--stage-current); border-color: var(--stage-current); box-shadow: 0 0 0 5px color-mix(in oklch, var(--stage-current) 30%, transparent); }
+.wf-row.done .wf-mark { background: var(--ok-solid); color: var(--surface); }
+.wf-row.current .wf-mark { background: var(--stage-current); color: var(--n-11); }
+
+/* Header: the logo, and the Prototype tag */
+.top-logo { height: 40px; }
+.proto-tag { margin-left: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--n-0); border: 1px solid color-mix(in oklch, var(--n-0) 55%, transparent); }
+/* Appearance menu swatches */
+.appearance-option { display: flex; align-items: center; gap: 8px; }
+.theme-swatch { width: 28px; height: 16px; border-radius: 4px; flex: none; border: 1px solid rgb(0 0 0 / 0.15); }
+.theme-space { background: linear-gradient(90deg, #14284f 50%, #d9e4f2 50%); }
+.theme-classic { background: linear-gradient(90deg, #111 50%, #fff 50%); }
+.theme-paper { background: linear-gradient(90deg, #f3eee4 50%, #2d3a4a 50%); }
+.theme-graphite { background: linear-gradient(90deg, #3f3f46 50%, #2563eb 50%); }
+.theme-steel { background: linear-gradient(90deg, #35607a 50%, #e1ebf2 50%); }
+.theme-cyan { background: linear-gradient(90deg, #1e293b 50%, #06b6d4 50%); }
+.theme-midnight { background: linear-gradient(90deg, #0a1120 50%, #4d8dff 50%); }
+
+/* Dashboard: the alert's icon centred on its one line; the chart legend centred between the title band and the bars */
+.intake-alert.usa-alert--slim .usa-alert__body { display: flex; align-items: center; min-height: 52px; }
+.intake-alert.usa-alert--slim .usa-alert__body::before { top: 50%; transform: translateY(-50%); }
+.chart .legend { margin: 18px 0 6px; }
+
+/* Work item page spacing: more air under the title, a little less above the Overview */
+.proposal-page .proposal-head { margin-bottom: 24px; }
+.proposal-eyebrow { font-size: 0.95rem; letter-spacing: 0.04em; }
+.proposal-page .section-nav { margin-bottom: 0; }
+.proposal-page #section-overview { margin-top: 16px; }
+/* Theme colour on the work item page: the section headings sit in a band, with a colour edge down each section */
+.proposal-page .detail-section.card, .proposal-page .workflow.card { border-left: 5px solid var(--section-edge, transparent); }
+html[data-variant] .proposal-page .detail-section > .section-head, html[data-variant] .proposal-page .workflow > .section-head {
+  background: var(--band-bg); color: var(--band-ink); padding: 10px 16px; border-radius: var(--radius-sm); }
+html[data-variant] .proposal-page .detail-section > .section-head h2, html[data-variant] .proposal-page .workflow > .section-head h2 { color: var(--band-ink); }
+html[data-variant] .proposal-page .detail-section > .section-head .btn-tertiary,
+html[data-variant] .proposal-page .detail-section > .section-head .caption { color: var(--band-ink); }
+html[data-variant="sky"] .proposal-page .detail-section > .section-head .btn-tertiary { color: var(--accent-ink); }
+
+/* Field boxes: one-line title strips so boxes in a row line up; the "Stage N" link sits at the bottom right */
+.proposal-page .field-view { display: flex; flex-direction: column; }
+.proposal-page .field-view > .f-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proposal-page .field-view > .f-extra { margin-top: auto; padding: 0 14px 10px; text-align: right; font-size: 0.85rem; }
+.proposal-page .field-view > .f-extra .wf-link { font-weight: 600; }
+
+/* Decisions: a status pill (green passed, amber waiting, red closed) and who decided */
+.status-pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+  border: 1px solid transparent; line-height: 1.4; }
+.status-pill.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-line); }
+.status-pill.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-line); }
+.status-pill.bad { background: var(--error-bg); color: var(--error-text); border-color: var(--error-line); }
+.wf-status.decided { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); }
+.decided-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 20px 0; padding: 10px 14px;
+  background: var(--sunken); border-radius: var(--radius-sm); font-size: 0.95rem; }
+.decided-line .link-button { margin-left: auto; font-weight: 600; }
+.intake-panel .decided-line { margin: 0 0 14px; }
+/* Boxes in a row line up: each box's title strip, value and link share rows with its neighbours (subgrid) */
+.proposal-page .field-grid { row-gap: 0; }
+.proposal-page .field-grid > .field-view { display: grid; grid-row: span 3; grid-template-rows: subgrid; margin-bottom: 14px; }
+.proposal-page .field-grid > .field-view > .f-label { white-space: normal; overflow: visible; }
+.proposal-page .field-grid > .field-view > .f-extra { align-self: end; }
+.qi-grid { row-gap: 0; }
+.qi-grid > .qi-box { display: grid; grid-row: span 2; grid-template-rows: subgrid; margin-bottom: 14px; }
+
+/* Themes with dark section bands: the current stage's name keeps the page ink */
+html[data-variant] .wf-row.current .wf-head.usa-accordion__button { color: var(--ink); }
+.public-bar .proto-tag { margin-left: 8px; }
+
+}

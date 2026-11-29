@@ -79,25 +79,27 @@ nothing is shared.
 ### Project structure
 
 ```
-├── src/                      The web app
-│   ├── config.ts             ★ Settings: SFAs, people and roles, fields, lists, stages, quick-info boxes
-│   ├── App.tsx               The header, side menu and page switching
-│   ├── pages.tsx             Dashboard, Tasks, Work Tracker, Archive, Idea Bank, Lists, People & Access
-│   ├── proposal-page.tsx     A work item's page
-│   ├── workflow.tsx          The Workflow section of a work item
-│   ├── workflow-page.tsx     Settings → Workflow
-│   ├── public-pages.tsx      The Submit Work form and the Student QR Code page
-│   ├── store.ts              Everything that talks to the database (and the in-browser demo data)
+├── src/
+│   ├── config.ts             ★ Settings: SFAs, people and roles, fields, lists, stages, columns, quick-info boxes
+│   ├── App.tsx               Header, side menu, person menu and page switching
+│   ├── routes.ts             Page addresses and the menu
+│   ├── pages/                Dashboard, Tasks, Work Tracker, Archive, Idea Bank, Settings pages
+│   ├── work-item/            A work item's page: stage tracker, sections, workflow, activity log
+│   ├── components/           Shared pieces: fields, tables, filters, icons, messages
+│   ├── store/                Data: live (Supabase) and demo backends, queries, saved preferences
+│   ├── styles/               The app's CSS, in cascade order
+│   ├── palettes/             The seven color themes
+│   ├── logic.ts              Permission rules, form checks, formatting
+│   ├── workflow-rules.ts     Which stages apply and what each still needs
 │   ├── identity.ts           Who is signed in: where real sign-in plugs in
-│   ├── appearance.ts         The color themes
-│   ├── palettes/             The theme colors
+│   ├── public-pages.tsx      Submit Work form and Student QR Code page
 │   └── seed.json             The 55 invented sample work items
-├── supabase/schema.sql       Creates the database: tables, rules, functions, live updates, file storage
-├── public/brand/             The logo in the header
-├── prototype/                Version 0.1: the original Python (Streamlit) prototype
-├── docs/                     Guides, screenshots and the technical reference
-├── .env.example              The settings a deployment can set (database address and key, demo features)
-└── vercel.json               How Vercel builds the site
+├── supabase/schema.sql       The database: tables, rules, functions, live updates, file storage
+├── public/brand/             The NASA logo
+├── prototype/                v0.1: the original Python (Streamlit) prototype
+├── docs/                     Technical reference and screenshots
+├── .env.example              Deployment settings
+└── vercel.json               Vercel build settings
 ```
 
 ---
@@ -133,7 +135,7 @@ Copy `.env.example` to `.env.local` (never committed), or set the same names in 
 
 ## Documentation
 
-- [Technical reference](docs/technical-reference.md): database functions, rules and data loading in detail
+- [Technical reference](docs/technical-reference.md): architecture, data flow, database functions, roles and how to change things
 
 ## Versions
 

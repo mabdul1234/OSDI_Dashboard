@@ -4,10 +4,10 @@ import { APP_TITLE, PEOPLE, PROTOTYPE_TAG } from "./config";
 import { Icon, ListsContext, Logo, proposalHref } from "./components";
 import { Proposal, defaultLists, isCoreTeam, isProposer } from "./logic";
 import {
-  Archive, Dashboard, Flash, FlashKind, IdeaBank, UndoNote, IntakePage, ListsPage, MyProposals, Permissions, Portfolio, QueuePage, queueCount, queueQueryFor,
+  Archive, Dashboard, Flash, FlashKind, IdeaBank, UndoNote, IntakePage, ListsPage, MyProposals, Permissions, Portfolio, QueuePage, WorkflowPage, queueCount, queueQueryFor,
 } from "./pages";
-import { ProposalPage } from "./proposal-page";
-import { WorkflowPage } from "./workflow-page";
+import { ProposalPage } from "./work-item";
+
 import { DATA_KINDS } from "./dev/worst-case";
 import { QrPage, SignedOutPage, SubmitPage } from "./public-pages";
 import { inertWhile, useFlip, usePresence } from "./motion";

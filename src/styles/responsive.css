@@ -1,0 +1,60 @@
+/* NARROW WINDOWS: layout changes below the desktop width, and the section tabs on a work item page. */
+@layer site {
+
+/* --- narrow windows ------------------------------------------------------------------------------ */
+@media (max-width: 1360px) {
+  
+  .donut-cell svg { width: 160px; height: 160px; }
+}
+@media (max-width: 900px) {
+  .top-bar.usa-header { padding: 0 var(--hds-spacing-1-5); }
+  .title-long, .person-role, .header-submit-text { display: none; }
+  .demo-bar { flex: 1; }
+  .top-bar .usa-button.on-dark { padding: 0 var(--s-3); }
+  .top-bar .usa-button.on-dark .icon { width: var(--s-5); height: var(--s-5); }
+  .sidebar { position: static; width: auto; margin-top: var(--bar); flex-direction: column; padding: var(--hds-spacing-1) var(--hds-spacing-1-5);
+    border-right: 0; border-bottom: 1px solid var(--line); }
+  html .menu-toggle.btn.usa-button { display: inline-flex; width: 100%; justify-content: space-between; }
+  .sidebar .usa-sidenav { display: none; flex-direction: column; gap: var(--s-half); margin-top: var(--hds-spacing-1); }
+  .sidebar.open .usa-sidenav { display: flex; }
+  .menu-item { white-space: normal; width: 100%; }
+  .sidebar-foot { display: none; margin-top: var(--s-3); }
+  .sidebar.open .sidebar-foot { display: flex; }
+  .menu-toggle .badge.queue { margin-left: var(--s-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink2); }
+  /* one page only (proposers): no menu button, the one link shows */
+  html .sidebar.single .menu-toggle.btn.usa-button { display: none; }
+  .sidebar.single .usa-sidenav, .sidebar.single .sidebar-foot { display: flex; }
+  .sidebar.single .usa-sidenav { margin-top: 0; }
+  .main { margin-left: 0; padding: var(--hds-spacing-2-5) var(--hds-spacing-2) var(--hds-spacing-6); }
+  
+  .status-tile.budget { grid-column: 1 / -1; }
+  .two-col { grid-template-columns: 1fr !important; }
+  /* each person reads as a card: name, role, SFAs, count stacked, one hairline between people */
+  .perm-grid { grid-template-columns: 1fr; }
+  .perm-head { display: none; }
+  .perm-row > div { border-top: 0; padding: var(--s-1) 0; }
+  .perm-row > div:first-child { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .qr-main { grid-template-columns: 1fr; padding: var(--hds-spacing-2); }
+  .intake-columns, .criterion { grid-template-columns: 1fr; gap: var(--hds-spacing-1-5); }
+  .decline { border-left: 0; padding-left: 0; border-top: 1px solid var(--line2); padding-top: var(--hds-spacing-1-5); }
+}
+@media (max-width: 640px) { .picker-cols { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* --- the pinned section links ---------------------------------------------------- */
+.section-nav { position: sticky; top: var(--bar); z-index: 6; display: flex; flex-wrap: wrap; gap: 0 var(--s-half); margin: 0 0 var(--hds-spacing-2);
+  background: var(--surface); border-bottom: 1px solid var(--line2); }
+.section-nav a { padding: var(--s-2) var(--s-2) var(--s-2); color: var(--ink); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap;
+  font-size: var(--fs-small); line-height: 1.3; background-image: none; margin: 0; }
+.section-nav a:hover { color: var(--accent-ink); background: var(--wash); }
+.section-nav a.on { color: var(--accent-ink); font-weight: var(--hds-font-weight-semibold); border-bottom-color: var(--accent); }
+.section-nav .show-all-fields { margin-left: auto; padding: var(--s-2); white-space: nowrap; }
+
+
+/* DEV ONLY (break-ui): the data switch. Plain chrome, bottom-center, never shipped. */
+.data-toggle { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; gap: var(--s-half); padding: var(--s-1);
+  background: var(--n-3); border-radius: 999px; font: 12px/1 system-ui, sans-serif; }
+.data-toggle button { border: 0; background: transparent; padding: var(--s-2) var(--s-3); border-radius: 999px; cursor: pointer; color: var(--ink); }
+.data-toggle button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--elev-1); }
+
+}

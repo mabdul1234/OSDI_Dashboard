@@ -5,6 +5,8 @@
      --label-bg / --label-ink       the title box over every field and quick-info value
      --section-edge                 a colour edge down the left of each work item section (transparent = none)
    To add a theme: copy one block, give it a new name, and add it to PALETTES in src/appearance.ts. */
+@layer site {
+
 
 /* Graphite: charcoal and grey with one blue accent */
 html[data-variant="graphite"] {
@@ -68,3 +70,5 @@ html[data-variant="midnight"] .usa-table, html[data-variant="midnight"] .usa-tab
 html[data-variant="midnight"] .usa-alert, html[data-variant="midnight"] .usa-alert__text,
 html[data-variant="midnight"] .usa-alert .usa-button--outline { color: var(--ink); }
 html[data-variant="midnight"] .stage-step.current .step-num, html[data-variant="midnight"] .wf-row.current .wf-mark { color: #0b192a; }
+
+}

@@ -1,0 +1,99 @@
+/* SURFACES AND TABLE FIT: card surfaces and section heads, tables as tall as the window, phone cards, and touch
+   targets. Refines components.css and pages.css. */
+@layer site {
+
+body { background: var(--page); }
+.top-bar.usa-header, .public-bar.usa-header { background: var(--navy); border-bottom: 0; }
+.top-bar .usa-button.on-dark { box-shadow: inset 0 0 0 1px var(--on-dark-line); border-radius: var(--radius-sm); }
+.top-bar .usa-button.on-dark:hover { background: var(--on-dark-hover); }
+.menu-item { border-radius: var(--radius-sm); }
+.menu-item.usa-current { background: var(--nav-current); color: var(--nav-current-ink); box-shadow: var(--nav-current-shadow); }
+h1 { color: var(--ink); }
+
+/* Surfaces: white cards with a tinted hairline and a soft shadow */
+.card, .table-wrap, .wf-list.usa-accordion{ background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--radius); box-shadow: var(--card-shadow); }
+.workflow.card { background: transparent; border: 0; box-shadow: none; }
+.wf-list.usa-accordion { overflow: clip; }   /* clip, not hidden: hidden would trap the phone's sticky stage actions inside it */
+
+.usa-alert.msg { border-radius: var(--radius); }
+/* Inside a card or a stage panel an alert is a tinted band, not a box of its own (no card inside a card) */
+.card .usa-alert.msg, .wf-panel .usa-alert.msg { border-color: transparent; border-radius: var(--r-xs); }
+.popover-panel, .picker-menu, .toast { border-radius: var(--radius); border-color: var(--line2); box-shadow: var(--shadow-pop); }
+.grid.usa-table th, .compare.usa-table thead th { background: var(--th-bg); color: var(--th-ink); }
+/* Secondary text and the drag grip inside a table head follow the head's ink (a light band in every palette) */
+.grid.usa-table th .grip, .compare.usa-table thead th .caption { color: var(--th-ink); }
+/* Section and card heads: a band only in directions that tint them (--head-bg) */
+.card > .card-title, .wf-row.current .wf-head.usa-accordion__button { color: var(--head-ink); }
+.card > .card-title { background: var(--head-bg); box-shadow: var(--head-rule); }
+.main > * + * { margin-top: var(--section-gap-extra); }
+.btn.usa-button, .usa-input, .usa-select, .usa-textarea, .icon-btn, .score-buttons button, .section-nav a, .data-toggle button { border-radius: var(--radius-sm); }
+.usa-tag, .pill, .chip { border-radius: var(--r-pill); }
+.usa-tag { padding: 0 var(--s-3); }
+.file-type.usa-tag { border-radius: var(--r-xs); padding: 0; }
+.stage-card.card { padding-bottom: var(--hds-spacing-2); }
+
+/* Feel (press, popovers, toast, switch, expand, page change): all motion lives in motion.css, on the --t-* tokens. */
+
+/* Tables that fit: the table is as tall as the window allows (one scroll, not a box in a box), ID and Title stay
+   pinned while you scroll sideways, and a shadow shows there's more to the right */
+.table-wrap.fill { max-height: calc(100dvh - var(--bar) - 24px); }
+.grid.usa-table td { height: 34px; }
+.grid.usa-table td[data-column="Title"], .grid.usa-table th[data-column="Title"] { min-width: 300px; max-width: 440px; }
+.grid.usa-table td[data-column="Title"] { white-space: normal; padding-top: var(--s-2); padding-bottom: var(--s-2); line-height: 1.3; }
+.grid td[data-column="Title"] .row-link { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.grid td.card-toggle { display: none; }
+.grid.usa-table .pin { position: sticky; z-index: 2; }
+.grid.usa-table td.pin { background: var(--surface); }
+.grid.usa-table th.pin { z-index: 3; background: var(--th-bg); }
+
+.grid.usa-table .pin1 { left: var(--pin1, 48px); }
+.grid.usa-table tbody tr:hover td.pin, .grid.usa-table tbody tr.view-only td.pin { background: var(--wash); }
+.grid.usa-table tbody tr:focus-visible td.pin { background: var(--accent-wash); }
+.table-wrap.scrolled .grid .pin-edge { box-shadow: var(--shadow-edge); }
+
+/* Phones and narrow windows: tables become a stack of cards (label + value), one per proposal; tap a card to open */
+@media (max-width: 700px) {
+  .table-wrap, .table-wrap.fill { max-height: none; overflow: visible; background: transparent; border: 0; box-shadow: none; }
+  table.grid.usa-table, .grid thead, .grid tbody, .grid tr, .grid td { display: block; width: auto !important; min-width: 0 !important; max-width: none !important; }
+  .grid colgroup { display: none; }
+  /* the header row is off-screen (cards carry each label) and hidden, so its sort buttons, resize handles and SFA picker
+     take no invisible focus; phones keep the card order */
+  .grid thead { position: absolute; left: -999em; visibility: hidden; }
+  .th-extra, .table-frame::after { display: none; }
+  .grid tbody tr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: var(--s-3) var(--s-3); margin-bottom: var(--s-2); }
+  .grid.usa-table td { height: auto; padding: var(--s-1) 0; border: 0; white-space: normal; overflow: visible; display: grid; grid-template-columns: 8.5em minmax(0, 1fr);
+    gap: var(--s-2); align-items: baseline; text-align: left; position: static; box-shadow: none !important; background: transparent !important; }
+  .grid.usa-table td::before { content: attr(data-label); color: var(--ink2); font-size: var(--fs-micro); }
+  .grid.usa-table td[data-label="Title"], .grid.usa-table td[data-column="Title"] { display: block; font-size: var(--fs-body); padding-bottom: var(--s-2); }
+  .grid.usa-table td[data-empty] { display: none; }
+  .grid.usa-table td.card-more { display: none; }
+  .grid.usa-table tr.expanded td.card-more:not([data-empty]) { display: grid; }
+  .grid.usa-table td.card-toggle { display: block; padding-top: var(--s-2); }
+  .grid.usa-table tr td[data-column="ID"] { display: none; }   /* the title is the card's name */
+  .grid.usa-table td.card-toggle::before { content: none; }
+  .grid.usa-table td[data-label="Title"]::before, .grid.usa-table td[data-label="ID"] { display: none; }
+  .grid .row-link { overflow-wrap: anywhere; }
+  .filter-row { gap: var(--s-2); }
+  .search.usa-input { width: 100%; }
+  .grid.usa-table td > * { justify-self: start; }                 /* tags keep their size inside a card */
+  html .filters-toggle.btn.usa-button { display: inline-flex; margin-bottom: var(--hds-spacing-1); }
+  .filter-row:not(.shown) > .popover, .filter-row:not(.shown) > .toggle, .filter-row:not(.shown) > .priority-sfa,
+  .filter-row:not(.shown) > .sfa-sort-phone { display: none; }
+  .section-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* one line you swipe, on a phone */
+}
+.filters-toggle.btn.usa-button { display: none; }
+/* Portfolio's SFA Priority picker in the Filters panel: phones only (wider screens have it in the column header) */
+.sfa-sort-phone { display: none; }
+@media (max-width: 700px) {
+  .sfa-sort-phone { display: grid; gap: var(--s-1); flex-basis: 100%; }
+  .sfa-sort-phone .usa-select { margin: 0; }
+}
+.menu-toggle.btn.usa-button { display: none; }
+/* Touch: comfortable targets (44px) */
+@media (pointer: coarse) {
+  .btn.usa-button, .usa-input, .usa-select, .menu-item, .section-nav a, .section-nav .show-all-fields { min-height: 44px; }
+  .icon-btn { width: 40px; height: 40px; }
+  .pill, .chip { min-height: 40px; }
+}
+
+}

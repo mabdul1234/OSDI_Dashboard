@@ -76,7 +76,7 @@ export const isProposer = (person: string) => PEOPLE[person].edits === "proposal
 export const isPending = (p: Proposal) => p["Intake Decision"] === INTAKE_PENDING || p.Status === PENDING_INTAKE;
 /** Where a closed status lives: "the Idea Bank" for Future Potential, otherwise "the Archive". */
 export const closedHome = (status: string) => (status === "Future Potential" ? "the Idea Bank" : "the Archive");
-/** Closed (Future Potential, Rejected or Completed): the Archive (Future Potential also in the Idea bank) */
+/** Closed (Future Potential, Rejected or Completed): the Archive (Future Potential also in the Idea Bank) */
 export const isArchived = (p: Proposal) => !isPending(p) && CLOSED_STATUSES.includes(String(p.Status));
 export const isCompleted = (p: Proposal) => p.Status === "Completed";
 /** Finished at stage 10: Completed, or Rejected because the Outcome was "Not selected". */
@@ -110,10 +110,8 @@ export function isEvaluator(person: string): boolean {
   return PEOPLE[person].edits === "evaluation";
 }
 
-/** Which group of fields this person may edit on this proposal, if any.
- * Whoever submitted it, proposer or staff, can edit its proposal fields only while it waits in Intake;
- * after that it's the record of what was asked. Staff in scope keep their own group (a Core Team member who submitted
- * it also gets the proposal fields: see canEditField). */
+/** Which group of fields this person may edit on this proposal, if any. Whoever submitted it, proposer or staff, can
+ * edit its proposal fields only while it waits in Intake; after that it's the record of what was asked. */
 export function editableGroup(person: string, proposal: Proposal, access: Access): "proposal" | "evaluation" | null {
   const own = isSubmitter(person, proposal);
   if (isProposer(person)) return own && canSee(person, proposal, access) ? "proposal" : null;
@@ -358,10 +356,8 @@ export function isDateField(name: string): boolean {
 }
 
 /** How one stored value reads on screen. */
-/** Display form of a stage label: "5 - Execution" is shown "5 – Execution", with a no-break space
- *  (U+00A0) each side of the en dash, so the space is visible and the number and dash never split from the name. A
- *  word joiner (U+2060, zero width) follows the dash: line breaking allows a break after an en dash even before a
- *  no-break space, and the joiner forbids it. Stored names keep their hyphen; only what people read changes. */
+/** Display form of a stage label: "5 - Execution" is shown "5 – Execution", with a no-break space (U+00A0) each side
+ * of the en dash, so the space is visible and the number and dash never split from the name. */
 export const dashed = (v: unknown) => String(v ?? "").replace(/^(\d+) - /, "$1\u00a0\u2013\u2060\u00a0");
 
 export function showValue(name: string, value: Value | undefined): string {

@@ -2,9 +2,7 @@
 // Both are plain true/false in the built code, so a build with a feature off doesn't contain it at all.
 
 /** VITE_DEMO_FEATURES: the demo-only tools. The "viewing as" person switcher in the person menu, Reset demo data in
- * the gear, and in development builds the ?as=<person> and ?data=<fixture> address overrides. Default: on when no
- * database is configured (demo mode), off when one is. With it off, who the person is comes only from
- * src/identity.ts (where real sign-in plugs in). */
+ * the gear, and in development builds the ?as=<person> and ?data=<fixture> address overrides. */
 export const DEMO_FEATURES: boolean = __DEMO_FEATURES__;
 
 /** VITE_STUDENT_QR: the Student QR code page (#/qr) and its links (the gear, the side menu). Default: on. The student

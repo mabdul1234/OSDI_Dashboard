@@ -1,289 +1,226 @@
-> **Note:** this reference was written for the previous version of the dashboard. Some page names have changed since:
-> Needs you → **Tasks**, Overview → **Dashboard**, Work tracker → **Work Tracker**, Idea bank → **Idea Bank**, Columns → **Edit Columns**;
-> saved Views were removed. The database functions, rules and settings described here are unchanged.
+# OSDI Dashboard — Technical Reference (v1.0)
 
-# OSDI Dashboard (demo)
+For whoever maintains or extends the app. The [README](../README.md) covers what it does and how to deploy it; the
+User's, Owner's and Implementation Guides cover day-to-day use and hosting at NASA.
 
-A demo of the OSDI Dashboard, NASA Goddard OSDI's work tracker. Every work item in it is invented.
+---
 
-- **Dashboard:** https://osdi-dashboard.vercel.app (also on GitHub Pages)
-- **Student submission form:** add `#/submit` to the address, or open **Student QR code** in the top bar
-  for a QR code to put on a projector.
-
-## How work flows
-
-1. **Intake form.** A proposer (or a student with the QR code) fills in the submission fields. Only Title,
-   Description and Work Type are required. TRL appears for technology work and CML for mission concepts and studies.
-2. **Intake.** New work items (`Intake Decision = Pending`, stage 1) wait on the **Intake** page, which only the
-   OSDI core team sees (Director, Chief Technologist, Chief Architect; set in `CORE_TEAM`). The proposer sees
-   "Pending OSDI review" in My work. Pending work items are left out of the dashboard, Work tracker and Archive.
-   The database enforces this: a submission must start with `Intake Decision = 'Pending'`.
-3. **Decision.** On the work item's page the core team either **accepts & delegates** it to one or more SFAs (it
-   moves to stage 2 and appears for those SFAs), or **denies** it straight to the Archive as Rejected or Future
-   Potential with a reason. Archived work items have a **Return to Intake** button for the core team.
-4. **Evaluation.** Evaluators fill in Strategic Importance (SFA and OSDI priority, push/pull, and the optional
-   HITS scorecard), Status and Workflow, and Team and Staffing on the work item's page.
-
-Click any work item in any table (or Tab to a row and press Enter) to open its page, which shows every field and
-an **Activity Log** of submissions, edits and intake decisions: who, when, and each field's old and new value.
-Each page has its own link, `#/p/<id>`, that can be shared.
-
-### Role checks (in the database)
-
-Every change function checks the person making it (`p_actor`):
-
-| Who | May |
-|---|---|
-| Core team (Director, Chief Technologist, Chief Architect) | anything, including intake decisions (`decide_intake`, `return_to_intake`) and OSDI Priority |
-| SFA managers | edit, advance (`advance_stage`) and send back (`send_back_stage`) work items tagged to their SFAs; not OSDI Priority |
-| Proposers | edit their own work items' submission fields while they're Pending |
-
-Gate decisions (Last Gate Decision) are made only at the gate stage in the Workflow section; `update_proposal`
-refuses direct changes, as it does for Stage.
-
-**Demo-grade:** `p_actor` comes from the person switcher, so anyone calling the API can claim any name. Real
-enforcement needs Supabase Auth: take the person from the signed-in user (`auth.uid()`), not `p_actor`, and put
-the same rules in row-level security policies.
-
-### Who can change what (enforced by the database)
-
-- Browsers can only insert new work items, and only as Pending. All other changes go through three functions in
-  `schema.sql`, and each one writes the Activity Log in the same transaction:
-  - `update_proposal(p_id, p_changes, p_actor)` saves the changed fields and logs them. It can't touch intake fields.
-  - `decide_intake(...)` accepts or denies. It refuses if someone else already decided.
-  - `return_to_intake(...)` sends an archived work item back for another review.
-- Nothing can be deleted, and the Activity Log can't be written to directly.
-- `p_actor` is the person picked in the demo's switcher. With real logins it would come from the signed-in user.
-
-## Guided workflow: OSDI's stages
-
-The stages are **OSDI's to define**, on the **Workflow** page (Core Team only, next to Lists). They're stored in the
-database (`settings.workflow_def`), so they're the same for everyone on every computer, and each save is a new
-version in `workflow_history`. The defaults (`DEFAULT_WORKFLOW` in `config.ts`) come from Dave Richardson's
-description of OSDI's generic workflow:
-
-1. **Idea Generation**: the intake decision.
-2. **Idea Evaluation**: ends with a decision: Proceed / Future Potential / Rejected.
-3. **Concept Development**: the governance path is decided here (PIPR fields only when Goes to PIPR = Yes).
-4. **Sanctioning / Approval**: a gate (Approved / Approved with conditions / Deferred / Rejected). Approving
-   records the Approved Budget; "Approved with conditions" requires the conditions.
-5. **Execution**.
-6. **Completion / Delivery**: recording the Outcome finishes the work item.
-
-On the Workflow page the Core Team can rename, describe, reorder, add and remove stages, choose what each ends with
-(nothing, a gate, or a Proceed decision), pick each stage's fields (**required** or **suggested**) and the work
-types it applies to. Saving relabels work items in renamed or moved stages (logged as "Stage renamed in workflow
-update"); removing a stage that still has work items asks where to move them. Stage descriptions show on hover in
-the stage tracker, the Workflow section and the Stage column.
-
-- **Nothing is locked.** The Workflow section on a work page lists every stage with ✓ / ● / ○ / N/A and
-  "x of y filled" (required fields only; suggested ones are labelled and never hold a work item up).
-- **The current stage is open by default** with one clear way forward: Save, Save & advance, or the decision.
-- **Advance anyway…** takes a one-line reason and is logged. It's always there except at a decision, which has to
-  be made.
-- **Earlier gaps** show as amber dots and as links that open the stage and focus the field.
-- **The database enforces the order** (`advance_stage`, `send_back_stage`; `update_proposal` refuses direct Stage
-  changes) using `wf_rules()`, which combines OSDI's stages with the app's field rules (`settings.workflow_meta`,
-  synced by the app). A trigger keeps each work item's Next step and counts current for the Work tracker.
-- **Moving from the old ten stages** (`init_workflow`, once): 1→1, 2–3→2, 4–5→3, 6–7→4, 8–9→5, 10→6, each logged.
-
-### Finishing, ranking, queues and editing
-
-- **Finishing:** at the last stage, saving the Outcome finishes the work item (logged). "Not selected" → Rejected
-  with Archive Reason "Not selected"; Proposal submitted, Selected, Report delivered, Technology transferred and
-  Other → **Completed** ("Other" needs Outcome Notes). The Core Team can **Reopen** a finished work item, with a reason.
-- **SFA Priority is a ranking**, 1…n within each SFA (a work item tagged to two SFAs has a rank in each); OSDI ranks
-  from those. It's optional: no stage requires it.
-  - Ranks are unique per SFA. Setting a rank that's taken inserts the work item there and moves the others down one
-    place, after a confirmation ("This moves 4 work items down one place"). Every move is logged.
-  - When a work item leaves Active, its places are released and the ones below move up (the database does this).
-  - Each SFA manager ranks their own SFA; the Core Team any (`set_sfa_rank`).
-  - The work page reads "Ranked #2 of 15 in HITS". On the Work tracker, filtering on Top 3 / Ranked / Not ranked or
-    sorting by SFA Priority shows the column in rank order (unranked last). Managers see their SFA's rank; the Core
-    Team sees "HITS 2 · ASSET 5" and picks which SFA to sort by.
-- **My queue** (first tab for everyone but proposers): Core Team: intake decisions and gates waiting for OSDI
-  Priority. SFA managers: Decision needed, Ready to advance, Has missing info.
-- **One place to edit:** stage fields show read-only in the section cards, with "Edit in Workflow → stage N".
-
-## Personal settings follow you
-
-Every personal setting is stored in the database (`user_prefs`, keyed by person) so it's the same on any computer
-or browser: column order, shown columns, column widths, sort, filters, search, the "All SFAs" and "My work types"
-switches, dismissed tips. The browser keeps only a cache that the database's copy replaces on load. (The key becomes
-the Supabase Auth user id once sign-in exists.)
-
-- **Columns:** drag a column header left or right (a line shows where it lands), drag its right edge to resize,
-  or use **Columns**: drag rows by ⋮⋮, tick to show or hide, ← → for the keyboard, and Reset to default. On the
-  Work tracker, Archive, Intake and My work.
-
-## Files & links
-
-Each work item has a **Files & links** section (and the submit forms an optional Attachments step): up to 10 items,
-files (.pdf .doc .docx .xls .xlsx, 25 MB each) in a private Supabase Storage bucket, opened through short-lived
-signed links, and http(s) links with a title. The proposer adds while Pending; after intake its SFA managers and the
-Core Team. Whoever added an item, or the Core Team, can remove it. Proposers see what they added plus anything
-shared with them. Every add and remove is logged. Types are checked by extension and content type (browser,
-database and bucket) and by the file's first bytes in the browser; checking the bytes on the server would need an
-Edge Function. Prototype: upload sample files only.
-
-## After intake: who maintains the proposer's fields
-
-The proposer can edit only while their work item is in Intake. After it's accepted:
-- **OSDI keeps these up to date** (SFA managers in scope and the core team; logged like any edit): TRL, CML,
-  Capabilities, Skills Needed, Work Type, Sponsor Area / Target, AO or Directed, GSFC Role, Partner Organizations,
-  Lead Scientist. These are marked `osdiMaintains` in `config.ts`.
-- **Changing the Work Type** warns who gains or loses sight of the work item (the Chief Technologist's and Chief
-  Architect's views). If the TRL/CML rule changes, it clears the scale that no longer applies; the log keeps the
-  old value.
-- **Locked for everyone:** Requested Budget, Requested Start, Requested Delivery, Suggested Budget Source and
-  Suggested SFA. The database enforces this. Title and Description also stay as the proposer wrote them.
-
-## Budget and schedule
-
-The proposer **requests**, Concept Development **refines**, and gates **approve** a specific number:
-
-| | Proposer (editable only while in Intake, then locked) | OSDI (SFA managers and core team, in their scope) | Set automatically |
-|---|---|---|---|
-| Budget | Requested Budget | Working Budget | Approved Budget (+ Approved At Stage) |
-| Dates | Requested Start / Requested Delivery | Planned Start / Planned Delivery | |
-| Source | Suggested Budget Source | Budget Source | |
-
-- **At intake:** accepting copies Requested → Working/Planned and Suggested → Budget Source (`decide_intake`, logged).
-- **At a gate:** setting Last Gate Decision to Approved / Approved with conditions records the current Working
-  Budget as the Approved Budget (`update_proposal`, logged). Later changes to the Working Budget leave it alone.
-- **Where it shows:**
-  - The work page shows Requested | Working | Approved side by side, with the change from requested.
-  - The dashboard's "Active working budget" sums Working Budget, or Requested where Working isn't set.
-  - Budget Used to Date above Working Budget shows an "Over budget" chip, and the Work tracker has an "Over budget" filter.
-- **Value rules**, checked by the app and by the database on every insert and update:
-  - money can't be negative
-  - delivery can't be before start
-  - priorities are whole numbers from 1 (SFA Priority: unique within each SFA)
-  - links must be http/https
-  - emails must be well formed
-
-## Who sees what
-
-- **Proposers** see their own work items' status, stage, SFAs, last gate decision, archive reason and budget/schedule,
-  but not OSDI's internal review data:
-  - evaluator notes, conditions, risks
-  - the scorecard and priorities, implementation importance, FY27 focus
-  - staffing and PIPR fields
-  - intake notes and who decided
-  - Activity Log entries by others
-
-  Fields marked `internal` in `config.ts` are hidden this way.
-- **Submitter Email** (required on the public form) is shown to the core team only.
-- **SFA managers** work on their own SFAs' work items: their Dashboard, My queue and editing cover only those
-  (the Permissions page sets which SFAs each manages). On the Work tracker and Archive they can switch on **All SFAs**
-  themselves to view every SFA's work items; outside their SFAs a work item opens view only, and the database refuses
-  their edits.
-- **Core team** members (Director, Chief Technologist, Chief Architect) see every work item: Work tracker, Archive,
-  work pages and Dashboard counts.
-  - For the Chief Technologist and Chief Architect, their work types are a **default focus**: the Work tracker's
-    "My work types" toggle starts on for them and each person's choice is saved to their settings.
-- **Not real privacy yet:** these rules decide what the screens show. The demo has no logins, so the data itself
-  can still be read through the public API. Real privacy needs Supabase Auth plus read policies per role.
-
-## Addresses
-
-Each tab has its own address (`#/dashboard`, `#/intake`, `#/tracker`, `#/archive`, `#/lists`, `#/permissions`,
-`#/workflow`, `#/mine`, `#/queue`), so refresh and Back work. A work item is `#/p/<id>`.
-
-## Fields and lists
-
-- Every field is defined once in `src/config.ts` (`FIELDS`): its type, who fills it in, which section of the
-  work page it's in, its choices, and when it applies:
-  - TRL or CML depends on the work type.
-  - FY27 Use Case Focus only appears when HITS is one of the work item's SFAs.
-- **Work tracker columns:** the defaults are `TRACKER_COLUMNS`. **Columns** adds any field and reorders the shown ones
-  (← →, or drag), saved to each person's settings in the database. Maturity shows "TRL 4", "CML 3" or "—".
-- Lists that will grow (sponsor areas, GSFC roles, partners, capabilities, skills, risks, milestones, employees,
-  use case foci, budget sources) can be edited on the **Lists** page. Several are placeholders until Goddard
-  and Dave send the real ones. Deactivating an option hides it from pickers, but work items that already use it
-  keep it, and it can be reactivated.
-- **Strategic Score** is the average of Dave's nine 1–5 criteria: green at 4 and up, yellow from 3 to 4,
-  red under 3. Postgres stores it so tables can sort by it.
-
-## How it is built
-
-- `src/` is a React + TypeScript app built with Vite. It compiles to static files, so it loads instantly
-  from any static host.
-- Shared, live data is stored in Supabase (Postgres). `supabase/schema.sql` creates the tables, computed and
-  indexed columns, access rules, functions and the live-update feed. The URL and public key come from the
-  environment (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; see **Configuration**). Leave them unset to run with
-  per-browser demo data only.
-- `prototype/osdi_dashboard.py` is the original Streamlit prototype.
-
-### How data loads (built to scale)
-
-- **The database does the work.** Each screen asks only for what it shows:
-  - The dashboard gets about 1 KB of counts from `proposal_stats()`, whether there are 50 or 500,000 work items.
-  - Tables fetch 50 rows at a time. Filtering, search and sorting run in Postgres on indexed columns, and
-    search uses a trigram index.
-  - A work item's page fetches that one work item.
-- **Caching:** TanStack Query caches every answer, shows the previous page while the next one loads, and
-  prefetches the next page so "Next" is instant.
-- **Live updates:** Supabase Realtime tells open screens when anything changes. Only the queries currently on
-  screen are fetched again, at most about three times a second however many changes arrive. A screen that
-  reconnects after sleeping catches up automatically.
-- **Saving:** edits send only the changed fields (`update_proposal()`), so two people editing different sections
-  don't overwrite each other.
-
-Measured with 20,050 work items (before the intake fields were added): the dashboard opened in about 1 s with
-1.4 KB of data, a table page loaded in about 0.3 s, and thirty simultaneous submissions had 0 failures.
-
-## Run it on your computer
+## 1. Architecture
 
 ```
-npm install
-npm run dev
-npm run lint     # ESLint: TypeScript and React hooks rules
-npm run build    # type-check and build
+ Browser (React single-page app)                       Supabase (PostgreSQL)
+ ┌──────────────────────────────────┐                ┌─────────────────────────────────────┐
+ │ pages/, work-item/, components/  │                │ tables: proposals, settings,        │
+ │        │  hooks (React Query)    │   anon key     │   proposal_activity, workflow_      │
+ │        ▼                         │ ─────────────► │   history, proposal_files,          │
+ │ store/queries.ts                 │  RPC + select  │   user_prefs                        │
+ │        │                         │                │ functions: update_proposal,         │
+ │        ├─ backend-live.ts ───────┼──────────────► │   decide_intake, advance_stage, ... │
+ │        └─ backend-demo.ts        │ ◄───────────── │ Realtime: proposals, settings       │
+ │           (in-browser, seed.json)│  live changes  │ Storage: bucket for files           │
+ └──────────────────────────────────┘                └─────────────────────────────────────┘
 ```
 
-With nothing configured it runs in **demo mode**: the sample data in your browser only, with a "Demo mode: data
-stays in this browser" line on every page.
+- **Static site.** `npm run build` outputs plain files in `dist/`. Any static host works (Vercel today).
+- **One data layer.** Every screen reads and writes through `src/store/`. It picks a backend once at start-up:
+  - **Live:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set → `backend-live.ts`.
+  - **Demo:** they are not → `backend-demo.ts`, an in-browser copy of `seed.json`. Nothing is shared, and a banner
+    says so.
+- **The database enforces the rules.** All changes go through SQL functions in `supabase/schema.sql`, which check
+  permissions, stage order and required fields. The app checks the same rules first so it can explain problems, but
+  the database is the authority.
+- **Live updates.** Open dashboards subscribe to changes on `proposals` and `settings`, so edits appear without a
+  refresh.
 
-## Configuration
+## 2. Stack
 
-Copy `.env.example` to `.env.local` (never committed) or set the same variables in your host's environment. They
-are read at build time; every one is optional.
-
-| Variable | What it does | Default |
+| Part | Version | Notes |
 |---|---|---|
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | The Supabase project (API URL and anon key). Local stack: `http://127.0.0.1:54321` and the anon key `npx supabase start` prints | unset = demo mode (in-browser data) |
-| `VITE_DEMO_FEATURES` | `true`/`false`: the "viewing as" person switcher, Reset demo data, and in development builds the `?as=` / `?data=` overrides. With `false` none of them is in the build | `true` without a database, `false` with one |
-| `VITE_DEFAULT_PERSON` | Who the app opens as when nobody is signed in (a name from `PEOPLE` in `src/config.ts`), for a kiosk or demo screen | demo: `DEFAULT_PERSON`; otherwise nobody |
-| `VITE_STUDENT_QR` | `true`/`false`: the Student QR code page (`#/qr`) and its links | `true` |
-| `VITE_PUBLIC_URL` | The address the QR code points phones to | the page's own address |
+| React + TypeScript | 18 / 5 | Function components and hooks only |
+| Vite | 5 | Dev server and build; `vite.config.ts` turns env flags into build-time constants |
+| @tanstack/react-query | 5 | Caching, loading states, refetch after saves |
+| @supabase/supabase-js | 2.45 | Database, Realtime, Storage |
+| @nasa-hds/core | 0.10 | NASA Horizon Design System (on USWDS): components, tokens, data-viz palette |
 
-**Sign-in.** `src/identity.ts` is the one place that decides who the current person is; its comment explains how to
-connect Supabase Auth, an OIDC provider or a signing-in reverse proxy, and what the database must change (`p_actor`).
-With demo features off and no sign-in connected, the app shows a "Sign-in needed" page and no work, unless
-`VITE_DEFAULT_PERSON` is set. The student form (`#/submit`) works without signing in.
+Commands: `npm install`, `npm run dev` (http://localhost:5173), `npm run build`, `npx tsc --noEmit`, `npx eslint src`.
 
-**No outside calls.** Fonts and icons are bundled; the app talks only to the Supabase project you configure (none in
-demo mode). There is no analytics or telemetry.
+## 3. Folder map
 
-## Deploying
+| Path | What's in it |
+|---|---|
+| `src/config.ts` | **Start here.** SFAs, statuses, work types, lists, fields and sections, default workflow stages, columns, quick-info boxes, people and roles, which pages each role opens, app title and logo |
+| `src/main.tsx` | Entry point: loads the design system, then the app's styles in cascade order, then renders `App` |
+| `src/App.tsx` | Header (logo, Prototype tag, search, person menu with Appearance), side menu, page switching |
+| `src/routes.ts` | Hash routes, menu items and order, redirects from old addresses |
+| `src/identity.ts` | Who the current person is. **Real sign-in plugs in here** (see §8) |
+| `src/flags.ts` | Build-time switches: `DEMO_FEATURES`, `STUDENT_QR`, `PUBLIC_URL` |
+| `src/supabase-config.ts` | Reads the database URL and anon key; `HAS_BACKEND` |
+| `src/logic.ts` | Permission rules (`canSee`, `canEditField`, `pagesFor`…), form checks, formatting, search |
+| `src/workflow-rules.ts` | Which stages apply to an item, what each still needs, the next step. Mirrors the `wf_*` SQL functions |
+| `src/appearance.ts` | The seven themes and how one is applied |
+| `src/charts.tsx` | Dashboard charts, drawn as plain SVG from counts the database adds up |
+| `src/files.tsx` | Files & Links section (up to 10 per item, private storage, signed links) |
+| `src/motion.tsx`, `src/motion.css` | Small transition helpers; all off under `prefers-reduced-motion` |
+| `src/public-pages.tsx` | Submit Work form (`#/submit`) and Student QR Code page (`#/qr`) |
+| `src/pages/` | One file per page: `dashboard`, `tasks` (Tasks + Intake table), `work-tracker`, `archive` (Archive + Idea Bank), `my-work` (proposer view), `settings` (Lists, People & Access), `workflow-settings`. `table.tsx` holds the shared table logic (`useTable`); `shared.tsx` holds page props and messages |
+| `src/work-item/` | A work item's page: `page.tsx` (layout, section links), `top.tsx` (stage tracker, Missing Info, quick-info boxes), `sections.tsx`, `strategic.tsx` (scores and SFA ranking), `workflow.tsx` (the Workflow section), `actions.tsx` (Intake review, Reopen, Return to Intake), `activity.tsx` (Activity Log) |
+| `src/components/` | Shared UI: `basics.tsx` (icons, logo, messages, tags), `fields.tsx` (field display and inputs), `table.tsx` (tables, Edit Columns, paging), `filters.tsx` (search, filters, More Filters, Edit Filters) |
+| `src/store/` | `types.ts` (shapes), `queries.ts` (hooks and save functions the pages call), `backend-live.ts`, `backend-demo.ts`, `prefs.ts` (per-person saved settings) |
+| `src/styles/` | App CSS, imported in this order: `tokens`, `base`, `components`, `pages`, `responsive`, `theme`, `layout` |
+| `src/palettes/` | Theme colors: `space.css`, `classic.css`, `paper.css`, `variants.css` (Graphite, Steel Blue, Slate & Cyan, Midnight) |
+| `src/seed.json`, `src/seed-files.json` | 55 invented sample items and their sample files |
+| `src/dev/worst-case.ts` | Development only: stress-test data (`?data=worst\|empty\|one\|huge`) |
+| `supabase/schema.sql` | The whole database. Safe to re-run |
+| `public/brand/` | `nasa-logo.svg` |
+| `prototype/` | v0.1 Python/Streamlit prototype, kept for reference |
 
-- GitHub Pages serves the `gh-pages` branch. To update it: `npm run deploy:pages`
-- Vercel: `vercel deploy --prod` in this folder.
-- After changing `supabase/schema.sql`, run it in the Supabase SQL editor. It's safe to run again:
-  - The computed columns are rebuilt only when their definitions change.
-  - The table compacts itself if dropped columns pile up. Postgres never reuses them, and a table is capped at
-    1,600 columns.
+## 4. How data flows
 
-## Note
+**Reading.** A page calls a hook from `store/queries.ts` (for example `useProposalPage`, `useStats`, `useQueue`).
+The hook asks the active backend. The live backend runs a filtered, paged `select` or an RPC such as
+`proposal_stats`, so the browser never loads every row. React Query caches the result.
 
-Anyone with the link can submit and edit demo work items (but not delete them). Don't put real data in it.
+**Writing.** A save function (for example `saveProposal`, `decideIntake`, `advanceStage`) calls one SQL function and
+passes the current person as `p_actor`. On success the related queries refetch. If the database refuses, its message
+is shown to the person.
 
-## Usability testing
+**Live updates.** `useLiveUpdates` subscribes to Realtime. A change elsewhere refreshes the affected queries, and
+the header briefly shows that something arrived.
 
-The app has no A/B testing and logs nothing about what people do. With about ten users an in-app experiment can't
-produce reliable results, so usability is checked in in-person sessions instead. The earlier A/B feature (removed
-2026-11-18) can be recovered from the git tag `ab-testing-archive`.
+**Personal settings.** Column choices, filter layouts and theme are stored per person in `user_prefs` through `usePref`, so they
+follow the person to any computer (`localStorage` only caches them for a fast first load). Writes are batched briefly so typing doesn't flood the database.
 
-- **Dev-only tools** (development builds with demo features on): `?data=worst|empty|one|huge` runs the app in the
-  browser on worst-case data (break-ui); `?as=<person>` opens the app as that person. Design prototypes live in `prototypes/` (dev server only, never built).
+### Data model
+
+Each work item is one row in `proposals`: an `id` plus a `data` JSON object whose keys are the field names in
+`config.ts` `FIELDS` (for example `"Title"`, `"SFA"`, `"Status"`, `"Stage"`). Adding a field to `FIELDS` needs no
+database change. Computed values (strategic score, current stage, completion, next step) are filled by triggers.
+
+| Table | Holds |
+|---|---|
+| `proposals` | Work items (`data` JSON, timestamps) |
+| `proposal_activity` | The Activity Log: who did what, when, and the field changes |
+| `settings` | Shared settings by key: `access` (SFAs each manager manages), `lists` (dropdown values), `workflow` (stage definitions) |
+| `workflow_history` | Every saved version of the workflow |
+| `proposal_files` | File and link records (the files themselves are in Storage) |
+| `user_prefs` | Per-person settings (key ≤ 100 characters, value < 20 KB) |
+
+### Database functions the app calls
+
+| Function | Does |
+|---|---|
+| `update_proposal(id, changes, actor)` | Saves field edits after checking the person may edit each field; logs the changes. Also used to edit Intake Notes |
+| `decide_intake(id, actor, accept, sfas, …)` | Accepts or declines a submitted item at Intake (Core Team only) |
+| `return_to_intake(id, actor, note)` | Sends an accepted item back to Intake |
+| `advance_stage(id, actor, gate_decision, …)` | Completes the current stage and moves to the next; records gate decisions |
+| `send_back_stage(id, actor, stage, reason)` | Moves an item back to an earlier stage |
+| `reopen_proposal(id, actor, reason)` | Reopens a finished item |
+| `set_sfa_rank(id, sfa, rank, actor)` | Sets an item's priority rank within an SFA and shifts the others |
+| `proposal_stats(sfas, work_types, pi)` | Counts for the Dashboard charts |
+| `stage_counts()` | Items per stage (used when editing the workflow) |
+| `save_workflow(def, actor, moves, note)` | Saves new stage definitions and moves items off removed stages |
+| `init_workflow(default)` | Stores the default workflow the first time the app runs |
+| `add_file`, `confirm_file`, `add_link`, `remove_file`, `list_files` | Files & Links |
+| `reset_demo(seed, access, lists, workflow, …)` | Replaces all data with the sample set (demo only) |
+
+Internal helpers (`wf_*`, `jnum`, `field_diff`, `strategic_score`, `check_*` triggers) support these and are not
+called by the app directly.
+
+## 5. Roles and permissions
+
+People are defined in `config.ts` `PEOPLE`. Each has a title, what they **see** and what they **edit**:
+
+| Role | Sees | Edits | Pages |
+|---|---|---|---|
+| OSDI Director | All | OSDI evaluation fields | All, plus Lists and People & Access (`PERMISSION_ADMINS`) |
+| Chief Technologist / Chief Architect | All SFAs, filtered to technology or mission work types | Evaluation fields | Core pages, including Intake and Workflow |
+| SFA Manager | Their SFA(s) | Evaluation fields on those | Tasks, Dashboard, Work Tracker, Archive |
+| Proposer | Their own items | Proposal fields on their own items | My Proposals |
+
+- `CORE_TEAM` reviews Intake, makes gate decisions and sets OSDI Priority.
+- Managers' SFAs start from `PEOPLE` and can be changed on **People & Access** (stored in `settings.access`).
+- Page lists (`EVALUATOR_PAGES`, `CORE_PAGES`, `ADMIN_PAGES`, `PROPOSER_PAGES`) use internal names:
+  "My queue" = Tasks, "Proposal Tracker" = Work Tracker, "Permissions" = People & Access.
+
+## 6. Workflow
+
+The stages are OSDI's own and are edited on **Settings → Workflow**. They are stored in `settings.workflow`;
+`DEFAULT_WORKFLOW` in `config.ts` is used until the first save. Each stage lists its fields, which work types it
+applies to, which fields are required to finish it, and whether it ends in a gate decision.
+
+The same rules run in two places, and they must stay in step:
+- `src/workflow-rules.ts` — so the app can show Missing Info, the next step and the stage tracker.
+- the `wf_*` functions in `schema.sql` — so the database enforces stage order and fills `Stage` and `Next Step`.
+
+## 7. Configuration
+
+**Environment variables** (build time; see `.env.example`). Anything starting with `VITE_` ends up in the browser,
+so never put a secret in one.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | empty | Database. Empty = demo mode |
+| `VITE_DEMO_FEATURES` | on in demo mode, off with a database | Person switcher, Reset Demo Data, dev URL overrides |
+| `VITE_DEFAULT_PERSON` | empty | Who the app opens as when nobody is signed in |
+| `VITE_STUDENT_QR` | true | Student QR Code page |
+| `VITE_PUBLIC_URL` | the current address | Where the QR code points |
+
+**Common changes, all in `src/config.ts`:**
+
+| To change… | Edit |
+|---|---|
+| SFAs, statuses, work types | `SFAS`, `STATUSES`, `WORK_TYPES` |
+| Dropdown starting values | `DEFAULT_LISTS` (then use the Lists page) |
+| A field: label, type, section, who edits it | `FIELDS` |
+| Table columns | `TRACKER_COLUMNS`, `PORTFOLIO_COLUMNS`, `ARCHIVE_COLUMNS`, … and `COLUMN_LABELS` |
+| Quick-info boxes on a work item | `QUICK_INFO` |
+| People and roles | `PEOPLE`, `CORE_TEAM`, `PERMISSION_ADMINS` |
+| App title, logo, Prototype tag | `APP_TITLE`, `LOGO_FILE`, `LOGO_ALT`, `PROTOTYPE_TAG` |
+
+Menu names and order are in `src/routes.ts`.
+
+### Themes
+
+`src/appearance.ts` lists the seven themes. Applying one sets attributes on `<html>`:
+- `data-palette` = `space` (Deep Space, the default), `classic` (NASA Classic) or `paper` (Paper).
+- `data-variant` = `graphite`, `steel`, `cyan` or `midnight`, layered on the Deep Space palette.
+
+Each theme sets the same CSS custom properties (`--ink`, `--surface`, `--accent`, `--band-bg`, `--label-bg`,
+`--section-edge`, `--stage-current`, …). To add a theme, copy a block in `variants.css`, give it a new
+`data-variant` name, and add it to `PALETTES`. The person's choice is saved as the `appearance` preference.
+
+All app CSS sits in the `site` cascade layer, after the design system's layers (`uswds`, `hds-base`,
+`hds-components`), so app rules win without `!important`.
+
+## 8. Before real use: sign-in
+
+Today nobody signs in. The demo's person switcher picks who you are, and every database function trusts the
+`p_actor` name the browser sends. **That is acceptable for a demo and not for production.** Wiring sign-in has two
+halves:
+
+1. **App:** return the signed-in person's name from `signedInPerson()` in `src/identity.ts`. The comment block there
+   describes three options: Supabase Auth (SSO/SAML), an OIDC provider such as NASA's identity provider, or an
+   authenticating reverse proxy.
+2. **Database:** stop trusting `p_actor`. Work out the person from the verified token (`auth.jwt()`), grant the
+   functions to `authenticated` instead of `anon`, and tighten the row-level security policies. `schema.sql` marks
+   these spots as demo-grade.
+
+Then build with `VITE_DEMO_FEATURES=false`, which removes the switcher and Reset Demo Data from the build.
+
+## 9. Deploying and updating
+
+1. **Database:** in the Supabase SQL Editor, run `supabase/schema.sql`. Re-running it after changes is safe; it
+   creates what's missing and replaces functions.
+2. **Site:** Vercel builds on every push to `master` (`vercel.json`: `npm run build` → `dist`). Set the environment
+   variables in Vercel, then redeploy for changes to take effect.
+3. **Sample data:** open the site as the Director → **Settings (gear) → Reset Demo Data**.
+
+**Never** put the Supabase `service_role` key or the database password in the app, the repository or Vercel's
+`VITE_` variables. Only the Project URL and the anon public key belong there.
+
+## 10. Testing tips
+
+- **Any role:** in development builds with demo features on, add `?as=<name>` to the address, for example
+  `?as=Dave%20Richardson`.
+- **Stress data:** `?data=worst`, `empty`, `one` or `huge` runs on fixture data in the browser only.
+- **Before pushing:** run `npx tsc --noEmit`, `npx eslint src` and `npm run build`; all three should be clean.

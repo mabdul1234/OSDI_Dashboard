@@ -429,7 +429,7 @@ export const MY_COLUMNS = ["ID", "Title", "Work Type", "Status", "Stage", "SFA",
 // sees:  "all" | "own" | { SFA: [...], "Work Type"?: [...] } (both must match)
 // edits: "evaluation" = OSDI's fields on the proposals in their scope
 //        "proposal"   = the proposal fields on their own proposals
-// For SFA managers the SFA list is the SFAs they manage: their Dashboard and My queue, and the proposals they can edit.
+// For SFA managers the SFA list is the SFAs they manage: their Dashboard and Tasks, and the work items they can edit.
 // They can still view every SFA's proposals on the Tracker and Archive by switching on "All SFAs" themselves.
 // The SFA lists below are the starting point; the Permissions page can change them.
 export type SeesRule = "all" | "own" | { SFA: string[]; "Work Type"?: string[] };
@@ -455,5 +455,6 @@ export const EVALUATOR_PAGES = ["My queue", "Dashboard", "Proposal Tracker", "Ar
 export const CORE_PAGES = ["My queue", "Dashboard", "Intake", "Proposal Tracker", "Archive", "Workflow"];
 export const ADMIN_PAGES = [...CORE_PAGES.filter((p) => p !== "Workflow"), "Permissions", "Lists", "Workflow"];
 export const PROPOSER_PAGES = ["My Proposals"];
-// Each page's address and its name in the menu (Needs you, Overview, Portfolio, Idea bank, Settings) are in routes.ts;
+// Internal page names ("My queue" = Tasks, "Proposal Tracker" = Work Tracker, "Permissions" = People & Access).
+// Each page's address and its name in the menu are in routes.ts;
 // these lists decide who may open which.

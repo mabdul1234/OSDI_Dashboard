@@ -2,19 +2,19 @@
 // Nothing is locked: any stage can be opened and filled in at any time. Only the Stage itself moves in order
 // (one step forward with "Save & advance", or back with "Send back"), and the database enforces that.
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { EVALUATION_CHOICES, Field, GATE_APPROVALS, GATE_CHOICES, OTHER_OUTCOME } from "./config";
-import { FormInputs, FormValues, Icon, InlineConfirm, Message, SaveLabel, ShowFields, initialValues } from "./components";
-import { Access, Proposal, Value, cleanValue, closedHome, formatDate, isCoreTeam, isFinished, isProposer, dashed } from "./logic";
+import { EVALUATION_CHOICES, Field, GATE_APPROVALS, GATE_CHOICES, OTHER_OUTCOME } from "../config";
+import { FormInputs, FormValues, Icon, InlineConfirm, Message, SaveLabel, ShowFields, initialValues } from "../components";
+import { Access, Proposal, Value, cleanValue, closedHome, formatDate, isCoreTeam, isFinished, isProposer, dashed } from "../logic";
 /** A date ("2026-06-06") or a timestamp as people read it ("Jun 6, 2026"), kept on one line. */
 const whenText = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? formatDate(v) : localDate(v)).replace(/ /g, "\u00a0");
 /** A timestamp as a date in the viewer's own time zone ("Nov 11, 2026"). */
 const localDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).replace(/ /g, "\u00a0");
-import { Activity, advanceStage, saveProposal, sendBackStage } from "./store";
+import { Activity, advanceStage, saveProposal, sendBackStage } from "../store";
 import {
   StageInfo, ViewerSfas, canSendBack, earlierGaps, fieldFilled, isFilled, nextStage, stageFields, stageNumber, workflowOf,
-} from "./workflow-rules";
-import { errorText } from "./pages";
-import { Expand } from "./motion";
+} from "../workflow-rules";
+import { errorText } from "../pages";
+import { Expand } from "../motion";
 
 const STATUS_TEXT = { done: "Done", current: "Current Stage", upcoming: "Upcoming", na: "Not Applicable" };
 const STATUS_MARK = { done: "✓", current: "●", upcoming: "○", na: "–" };

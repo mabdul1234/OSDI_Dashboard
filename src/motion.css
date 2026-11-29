@@ -1,10 +1,4 @@
-/* MOTION LANGUAGE - the mechanics every visual direction shares. Timings and curves are the tokens in styles.css
-   (:root, "Motion"): --t-press, --t-pop-in/out, --t-toast-in/out, --t-expand, --t-advance, --t-list, --t-page, --t-color
-   and --ease-out / --ease-in-out / --ease-exit. Each direction scales the durations with --motion.
-   Rules: transform and opacity only (the one exception is expand/collapse, below); everything is a transition so it can
-   be interrupted, except the two one-shot entrances (page change, step fill); nothing blocks input or delays a save;
-   table-row hover, the side menu, typing and other things used dozens of times a minute don't move; and under
-   prefers-reduced-motion nothing moves at all (the block at the end). JS helpers: src/motion.tsx. */
+/* MOTION LANGUAGE - the mechanics every visual direction shares. */
 @layer site {
 
 /* --- 1. Press: pressables answer at once. Colours ease on hover (not motion, so not scaled by --motion). --- */
@@ -27,10 +21,7 @@
 /* The soft right edge of a wide table fades as you reach the last column (opacity only) */
 .table-frame::after { transition: opacity var(--t-color) var(--ease-out); }
 
-/* --- 2. Popovers (filters, Columns menu, picker menus) grow from their trigger and fade out fast. The filter and
-   column popovers stay mounted while closing (data-state="closed", see usePresence); the picker menu and the in-page
-   confirm (InlineConfirm) only enter.
-   Their sideways nudge onto the screen uses `translate`, so it composes with this transform. --- */
+/* --- 2. Popovers (filters, Columns menu, picker menus) grow from their trigger and fade out fast. */
 .popover-panel, .picker-menu, .inline-confirm {
   transform-origin: top left;
   transition: opacity var(--t-pop-in) var(--ease-out), transform var(--t-pop-in) var(--ease-out); }
@@ -52,11 +43,7 @@
 .fade-in { transition: opacity var(--t-toast-in) var(--ease-out), transform var(--t-toast-in) var(--ease-out); }
 @starting-style { .fade-in { opacity: 0; transform: translateY(8px); } }
 
-/* --- 4. Expand / collapse (workflow stage panels, the stage's description; <Expand> in motion.tsx).
-   THE ONE NON-TRANSFORM ANIMATION, on purpose: a panel opening has to push the content below it down, and only a
-   height change does that without a jump. It animates grid-template-rows 0fr -> 1fr (the browser interpolates the
-   track, so no measured pixel heights and no layout thrash); the inner box has min-height: 0 so it can shrink to
-   nothing, and clips only while moving (data-settled lifts the clip so a dropdown inside can spill out). --- */
+/* --- 4. Expand / collapse (workflow stage panels, the stage's description; <Expand> in motion.tsx). */
 .expand { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--t-expand) var(--ease-out); }
 @starting-style { .expand { grid-template-rows: 0fr; } }
 .expand[data-state="closed"] { grid-template-rows: 0fr; transition-timing-function: var(--ease-exit); }
@@ -76,11 +63,7 @@
   overflow: visible; transition: overflow var(--t-expand) step-end allow-discrete; }
 
 /* --- 5. Stage advance, the signature moment. On "Save & advance" (or a decision that moves the stage) the proposal
-   page carries [data-advancing] for --t-advance. One sequence, one easing family, small offsets:
-     0-40%    the step indicator's newly reached segment fills from the left
-     20-87%   the finished stage folds to its one-line summary
-     40-100%  the next stage opens (focus has already moved to its heading; it's scrolled into view at the end)
-   The data is saved before any of this starts; the sequence only reflects it, and clicks go through throughout. --- */
+   page carries [data-advancing] for --t-advance. */
 .proposal-page[data-advancing] .stage-track .usa-step-indicator__segment--current::after {
   transform-origin: 0 50%; animation: step-fill calc(var(--t-advance) * 0.4) var(--ease-out); }
 @keyframes step-fill { from { transform: scaleX(0); } }
