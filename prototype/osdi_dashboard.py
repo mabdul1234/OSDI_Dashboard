@@ -52,6 +52,8 @@ TESTED_STREAMLIT = "1.66.1"    # the version this file was tested with; installe
 
 
 def _ensure_streamlit() -> None:
+    if sys.platform == "emscripten":  # running in the browser (stlite), which brings its own Streamlit
+        return
     try:
         installed = importlib.metadata.version("streamlit")
         major_minor = tuple(int(part) for part in installed.split(".")[:2])

@@ -1,16 +1,29 @@
-# Files Git should never upload
-
-# Python's compiled cache files (rebuilt automatically)
+﻿node_modules/
+dist/
 __pycache__/
+.vercel/
+
+.env*.local
+
+# Impeccable (design tooling): per-developer state stays local; PRODUCT.md, DESIGN.md and .impeccable/config.json are shared.
+# Its runtime folders (.impeccable/critique, review, mocks...) ignore themselves.
+.impeccable/config.local.json
+.claude/settings.local.json
+
+# Playwright screenshots from tests/run_all.sh
+tests/out/
+
+# Supabase CLI local state
+supabase/.temp/
+.claude/worktrees/
+
+# Python prototype (prototype/)
 *.pyc
-
-# PyCharm's own settings for this project
-.idea/
-
-# Virtual environments (installed packages, rebuilt from requirements.txt)
 .venv/
 venv/
 
-# Mac and Windows system files
+# Editors and system files
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db

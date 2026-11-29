@@ -1,0 +1,112 @@
+/* PALETTE "paper" - Paper. A theme in the Appearance menu under the person's name; on when html[data-palette="paper"];
+   loaded by src/main.tsx after styles.css.
+   Intent: calm reading. Warm off-white page and paper cards (hue ~80, C <= 0.016), ink-navy text, a slim ink-navy
+   header, a LIGHT side rail on the page colour with a hairline edge, borders and a 1px paper-edge shadow instead of
+   lift, a muted blue accent. Family rule: low chroma everywhere - light neutrals warm (h 70-85), dark neutrals ink-navy
+   (h 262, C <= 0.05); tone fills L 0.955 / C 0.016, text L 0.42 / C 0.07, solids L 0.57 / C 0.09 (the quietest tags;
+   caution lighter, done and error darker).
+   --brand-mark = --navy (ink): a quiet 2px ink marker on the current nav item; under the header it is invisible.
+   Motion: --motion 1 with a cubic ease-out and a sine-like in-out - unhurried, no snap, no overshoot.
+   Compromise: low-chroma status solids sit closer together for colour-blind viewers (see report); tags always keep
+   their text label, and caution/done keep their lightness steps. */
+@layer site {
+html[data-palette="paper"] {
+  /* --- colour primitives --- */
+  --n-0: oklch(0.988 0.006 85);                   /* #fdfbf7 */
+  --n-1: oklch(0.968 0.011 82);                   /* #f8f4ec */
+  --n-2: oklch(0.948 0.013 80);                   /* #f2ede4 */
+  --n-3: oklch(0.922 0.015 78);                   /* #ebe4da */
+  --n-4: oklch(0.882 0.016 75);                   /* #ded7cd */
+  --n-5: oklch(0.825 0.016 72);                   /* #ccc4bb */
+  --n-6: oklch(0.715 0.014 70);                   /* #a9a29a */
+  --n-7: oklch(0.585 0.016 250);                   /* #757d85 */
+  --n-8: oklch(0.480 0.030 262);                   /* #545e6f */
+  --n-9: oklch(0.395 0.040 262);                   /* #3b475c */
+  --n-10: oklch(0.315 0.045 262);                  /* #253249 */
+  --n-11: oklch(0.255 0.050 262);                  /* #15223b */
+  --navy: oklch(0.315 0.050 262);                  /* #23314b */
+  --accent: oklch(0.480 0.085 250);                /* #35618c */
+  --accent-strong: oklch(0.410 0.080 252);         /* #274c74 */
+  --accent-wash: oklch(0.950 0.018 250);           /* #e6f0fa */
+  --accent-line: oklch(0.800 0.045 250);           /* #a8c1da */
+  --info-bg: oklch(0.955 0.016 245);               /* #e8f2fa */
+  --info-line: oklch(0.800 0.050 245);             /* #a4c2dc */
+  --info-text: oklch(0.420 0.070 245);             /* #295171 */
+  --info-solid: oklch(0.570 0.090 245);            /* #467da9 */
+  --ok-bg: oklch(0.955 0.016 152);                 /* #e9f3eb */
+  --ok-line: oklch(0.800 0.050 152);               /* #a7c8ae */
+  --ok-text: oklch(0.420 0.070 152);               /* #2d583a */
+  --ok-solid: oklch(0.570 0.090 152);              /* #4c875d */
+  --warn-bg: oklch(0.955 0.016 70);               /* #f7efe5 */
+  --warn-line: oklch(0.800 0.050 70);             /* #d3b99b */
+  --warn-text: oklch(0.420 0.070 70);             /* #65461e */
+  --warn-solid: oklch(0.570 0.090 70);            /* #996d37 */
+  --caution-bg: oklch(0.955 0.016 95);            /* #f3f0e4 */
+  --caution-line: oklch(0.800 0.050 95);          /* #c8be9a */
+  --caution-text: oklch(0.420 0.070 95);          /* #594c1a */
+  --caution-solid: oklch(0.640 0.090 95);         /* #9d8c48 */
+  --error-bg: oklch(0.955 0.016 27);              /* #fbecea */
+  --error-line: oklch(0.800 0.050 27);            /* #dcb2ad */
+  --error-text: oklch(0.420 0.070 27);            /* #6e3d38 */
+  --error-solid: oklch(0.530 0.090 27);           /* #99564f */
+  --done-bg: oklch(0.955 0.016 300);               /* #f1eefa */
+  --done-line: oklch(0.800 0.050 300);             /* #c2b7da */
+  --done-text: oklch(0.420 0.070 300);             /* #53446e */
+  --done-solid: oklch(0.470 0.090 300);            /* #634e86 */
+  --slate-bg: oklch(0.955 0.016 225);              /* #e5f3f8 */
+  --slate-line: oklch(0.800 0.050 225);            /* #9cc5d6 */
+  --slate-text: oklch(0.420 0.070 225);            /* #16556a */
+  --slate-solid: oklch(0.570 0.090 225);           /* #2f829f */
+  --neutral-bg: var(--n-2);
+  --neutral-line: var(--n-5);
+  --neutral-text: var(--n-9);
+  --neutral-solid: var(--n-7);
+  --dv-1: oklch(0.280 0.080 120);                  /* #252d00  olive ink: far from the accent and from warn's hue (70) */
+  --dv-2: oklch(0.620 0.065 195);                  /* #549392 */
+  --dv-3: oklch(0.400 0.040 262);                  /* #3c485e */
+  --dv-4: oklch(0.640 0.040 250);                  /* #7a8fa4 */
+  --dv-5: oklch(0.520 0.075 335);                  /* #84587a */
+  --dv-6: oklch(0.280 0.090 330);                  /* #40143d  plum ink: off info (245) and done (300); >= 0.19 from every status solid in all simulations */
+  /* --- semantic layer --- */
+  --ink: var(--n-11);
+  --ink2: var(--n-9);
+  --ink3: var(--n-8);
+  --page: var(--n-1);
+  --surface: var(--n-0);
+  --sunken: var(--n-2);
+  --wash: var(--n-2);
+  --line: var(--n-3);
+  --line2: var(--n-4);
+  --control-line: var(--n-7);
+  --disabled: var(--n-6);
+  --card-line: var(--n-4);
+  --card-shadow: var(--elev-1);
+  --nav-bg: var(--n-1);
+  --nav-edge: 1px solid var(--n-4);
+  --nav-ink: var(--n-11);
+  --nav-ink2: var(--n-9);
+  --nav-hover: var(--n-2);
+  --nav-current: var(--accent-wash);
+  --nav-current-ink: var(--accent-strong);
+  --nav-current-shadow: inset 2px 0 0 var(--brand-mark);
+  --th-bg: var(--n-2);
+  --th-ink: var(--n-11);
+  --head-bg: var(--n-1);
+  --head-ink: var(--n-11);
+  --head-rule: inset 0 -1px 0 var(--n-3);
+  --accent-ink: var(--accent-strong);
+  --brand-mark: var(--navy);
+  /* --- elevation (tinted, never black) --- */
+  --elev-1: 0 1px 0 oklch(0.45 0.03 70 / 0.10);
+  --elev-2: 0 10px 28px oklch(0.40 0.03 60 / 0.14), 0 2px 6px oklch(0.40 0.03 60 / 0.08);
+  --shadow-1: var(--elev-1);
+  --shadow-pop: var(--elev-2);
+  --shadow-edge: 8px 0 8px -8px oklch(0.40 0.03 60 / 0.22);
+  /* --- motion timing (named transitions unchanged; durations x --motion, max 300ms x 1) --- */
+  --motion: 1;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+}
+@media (prefers-reduced-motion: reduce) { html[data-palette="paper"] { --motion: 0; } }
+}

@@ -1,0 +1,64 @@
+[
+ {
+  "proposal": 2,
+  "kind": "file",
+  "name": "Concept overview.pdf",
+  "path": "samples/concept-overview.pdf",
+  "mime": "application/pdf",
+  "size": 688,
+  "addedBy": "Dave Richardson",
+  "shared": true
+ },
+ {
+  "proposal": 2,
+  "kind": "link",
+  "name": "Constellation study page",
+  "url": "https://example.nasa.gov/hits/smallsat-constellation",
+  "addedBy": "Dave Richardson",
+  "shared": false
+ },
+ {
+  "proposal": 9,
+  "kind": "file",
+  "name": "Detector test summary.pdf",
+  "path": "samples/detector-test-summary.pdf",
+  "mime": "application/pdf",
+  "size": 692,
+  "addedBy": "Georgia DeNolfo",
+  "shared": false
+ },
+ {
+  "proposal": 9,
+  "kind": "link",
+  "name": "OSDI review notes",
+  "url": "https://example.nasa.gov/osdi/reviews/9",
+  "addedBy": "Dr. Joe Hill Kittle",
+  "shared": false
+ },
+ {
+  "proposal": 47,
+  "kind": "file",
+  "name": "QUEST proposal brief.pdf",
+  "path": "samples/quest-proposal-brief.pdf",
+  "mime": "application/pdf",
+  "size": 640,
+  "addedBy": "QUEST Team",
+  "shared": false
+ },
+ {
+  "proposal": 47,
+  "kind": "link",
+  "name": "Sponsor call text",
+  "url": "https://example.nasa.gov/calls/fy27-heliophysics",
+  "addedBy": "Dave Richardson",
+  "shared": true
+ },
+ {
+  "proposal": 47,
+  "kind": "link",
+  "name": "SFA work-up notes (internal)",
+  "url": "https://example.nasa.gov/hits/workup/47",
+  "addedBy": "Dave Richardson",
+  "shared": false
+ }
+]

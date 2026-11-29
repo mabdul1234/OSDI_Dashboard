@@ -1,0 +1,119 @@
+/* PALETTE "space" - Deep Space. A theme in the Appearance menu under the person's name; on when html[data-palette="space"];
+   loaded by src/main.tsx after styles.css.
+   Intent: depth. Deep navy chrome (header + side rail), a visibly slate page (L 0.915) with lighter cool cards that
+   float on soft navy-tinted shadows and no borders, 12px corners, one bright blue accent that also fills the current
+   nav item. Family rule: every neutral leans to hue 255 at C 0.006-0.040 (more chroma than the base system); tone fills
+   sit at L 0.950 / C 0.028 so they still read on the cooler cards; solids are brighter (C 0.15; caution lighter, done and
+   error darker). Table heads are a darker slate band (n-4) with navy text.
+   --brand-mark = --navy: no separate mark here (the accent-filled current item is the only marker; accent is not decor).
+   Motion: --motion 0.9 with an expo ease-out - quick start, long glide, things drift into place like they have mass.
+   Compromise: because the page and cards are not white, the accent is held at L 0.505 to keep 4.5:1 on the slate page
+   and on its wash; "bright" comes from chroma (max in gamut, ~0.19 at hue 259), not lightness.
+   Side menu: dark rail tokens --nav-ink (n-2) for items, --nav-ink2 (n-5) for icons, badge rings and the Live note
+   (the Live note reads in --nav-ink2 on the rail, 8.3:1, instead of the light-page green; its dot keeps --ok-line). */
+@layer site {
+html[data-palette="space"] {
+  /* --- colour primitives --- */
+  --n-0: oklch(0.978 0.008 255);                   /* #f4f8fd */
+  --n-1: oklch(0.960 0.013 255);                   /* #ecf2fb */
+  --n-2: oklch(0.940 0.018 255);                   /* #e3ecf7 */
+  --n-3: oklch(0.915 0.022 255);                   /* #d9e4f2 */
+  --n-4: oklch(0.880 0.026 255);                   /* #ccd9e9 */
+  --n-5: oklch(0.820 0.030 255);                   /* #b7c6d8 */
+  --n-6: oklch(0.720 0.034 255);                   /* #97a6ba */
+  --n-7: oklch(0.580 0.036 255);                   /* #6c7c90 */
+  --n-8: oklch(0.485 0.036 255);                   /* #516073 */
+  --n-9: oklch(0.395 0.038 255);                   /* #39485b */
+  --n-10: oklch(0.300 0.040 255);                  /* #202f42 */
+  --n-11: oklch(0.210 0.040 255);                  /* #0b192a */
+  --navy: oklch(0.245 0.085 262);                  /* #081d48 */
+  --accent: oklch(0.505 0.194 259);                /* #025cd0 */
+  --accent-strong: oklch(0.430 0.174 260);         /* #0147ad */
+  --accent-wash: oklch(0.945 0.026 259);           /* #e3eeff */
+  --accent-line: oklch(0.800 0.100 259);           /* #97bffe */
+  --nav-bg-c: oklch(0.285 0.075 262);              /* #14284f */
+  --nav-hover-c: oklch(0.335 0.075 262);           /* #21365d */
+  --info-bg: oklch(0.950 0.024 245);               /* #e2f1fe */
+  --info-line: oklch(0.780 0.090 245);             /* #86beee */
+  --info-text: oklch(0.410 0.102 245);             /* #024e7d */
+  --info-solid: oklch(0.560 0.140 245);            /* #037ac0 */
+  --ok-bg: oklch(0.950 0.028 152);                 /* #e1f4e5 */
+  --ok-line: oklch(0.780 0.090 152);               /* #8bc89b */
+  --ok-text: oklch(0.410 0.108 152);               /* #005a2b */
+  --ok-solid: oklch(0.560 0.146 152);              /* #058c46 */
+  --warn-bg: oklch(0.950 0.028 70);               /* #fbecdb */
+  --warn-line: oklch(0.780 0.090 70);             /* #ddae77 */
+  --warn-text: oklch(0.410 0.088 70);             /* #684001 */
+  --warn-solid: oklch(0.560 0.120 70);            /* #a06604 */
+  --caution-bg: oklch(0.950 0.028 95);            /* #f4efda */
+  --caution-line: oklch(0.780 0.090 95);          /* #c9b773 */
+  --caution-text: oklch(0.410 0.084 95);          /* #594900 */
+  --caution-solid: oklch(0.650 0.132 95);         /* #a98d07 */
+  --error-bg: oklch(0.950 0.024 27);              /* #fee9e6 */
+  --error-line: oklch(0.780 0.090 27);            /* #eca198 */
+  --error-text: oklch(0.410 0.120 27);            /* #7f2924 */
+  --error-solid: oklch(0.500 0.150 27);           /* #a83630 */
+  --done-bg: oklch(0.950 0.026 300);               /* #f1ebfe */
+  --done-line: oklch(0.780 0.090 300);             /* #c0abe9 */
+  --done-text: oklch(0.410 0.120 300);             /* #553781 */
+  --done-solid: oklch(0.470 0.150 300);            /* #6941a1 */
+  --slate-bg: oklch(0.950 0.028 225);              /* #dcf3fd */
+  --slate-line: oklch(0.780 0.090 225);            /* #74c4e3 */
+  --slate-text: oklch(0.410 0.076 225);            /* #045269 */
+  --slate-solid: oklch(0.560 0.106 225);           /* #0081a3 */
+  --neutral-bg: var(--n-2);
+  --neutral-line: var(--n-5);
+  --neutral-text: var(--n-9);
+  --neutral-solid: var(--n-7);
+  --dv-1: oklch(0.460 0.210 270);                  /* #3041ca */
+  --dv-2: oklch(0.620 0.104 205);                  /* #0d98a4 */
+  --dv-3: oklch(0.330 0.100 265);                  /* #1b3168 */
+  --dv-4: oklch(0.640 0.070 250);                  /* #6b90b6 */
+  --dv-5: oklch(0.600 0.180 335);                  /* #be4daa */
+  --dv-6: oklch(0.380 0.060 230);                  /* #1a485c */
+  /* --- semantic layer --- */
+  --ink: var(--n-11);
+  --ink2: var(--n-9);
+  --ink3: var(--n-8);
+  --page: var(--n-3);
+  --surface: var(--n-0);
+  --sunken: var(--n-2);
+  --wash: var(--n-1);
+  --line: var(--n-2);
+  --line2: var(--n-4);
+  --control-line: var(--n-7);
+  --disabled: var(--n-6);
+  --card-line: transparent;
+  --card-shadow: var(--elev-1);
+  --nav-bg: var(--nav-bg-c);
+  --nav-edge: 0;
+  --nav-ink: var(--n-2);
+  --nav-ink2: var(--n-5);
+  --nav-hover: var(--nav-hover-c);
+  --nav-current: var(--accent);
+  --nav-current-ink: var(--n-0);
+  --nav-current-shadow: none;
+  --nav-focus: var(--nav-ink);     /* the accent is too dark on this rail: a light ring (n-2, 12:1) */
+  --th-bg: var(--n-4);
+  --th-ink: var(--navy);
+  --head-bg: var(--n-2);          /* the chosen direction keeps tinted section heads: a pale slate band */
+  --head-ink: var(--navy);
+  --head-rule: none;
+  --accent-ink: var(--accent-strong);
+  --brand-mark: var(--navy);
+  --radius: var(--r-lg);
+  --radius-sm: var(--r-md);
+  /* --- elevation (tinted, never black) --- */
+  --elev-1: 0 1px 2px oklch(0.245 0.085 262 / 0.10), 0 4px 14px oklch(0.245 0.085 262 / 0.10);
+  --elev-2: 0 16px 40px oklch(0.245 0.085 262 / 0.26), 0 4px 10px oklch(0.245 0.085 262 / 0.14);
+  --shadow-1: var(--elev-1);
+  --shadow-pop: var(--elev-2);
+  --shadow-edge: 10px 0 12px -10px oklch(0.245 0.085 262 / 0.40);
+  /* --- motion timing (named transitions unchanged; durations x --motion, max 300ms x 1) --- */
+  --motion: 0.9;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+@media (prefers-reduced-motion: reduce) { html[data-palette="space"] { --motion: 0; } }
+}

@@ -1,0 +1,64 @@
+/* COLOUR THEMES built on Deep Space (src/palettes/space.css). Each sets html[data-variant] on top of
+   html[data-palette="space"] and changes only colour tokens: the layout is the same in every theme.
+   The tokens beyond the palette's own:
+     --band-bg / --band-ink         section title bands (Dashboard cards, the work item page's section headings)
+     --label-bg / --label-ink       the title box over every field and quick-info value
+     --section-edge                 a colour edge down the left of each work item section (transparent = none)
+   To add a theme: copy one block, give it a new name, and add it to PALETTES in src/appearance.ts. */
+
+/* Graphite: charcoal and grey with one blue accent */
+html[data-variant="graphite"] {
+  --navy: #18181b; --nav-bg-c: #27272a; --nav-hover-c: #3f3f46;
+  --accent: #2563eb; --accent-strong: #1d4ed8; --accent-wash: #e8efff; --accent-line: #a8c0f7;
+  --n-3: #f0f0f2; --page: #f0f0f2; --surface: #ffffff; --sunken: #f7f7f8; --wash: #f8f8f9; --line: #e4e4e7; --line2: #d0d0d6;
+  --band-bg: #3f3f46; --band-ink: #ffffff; --head-bg: #3f3f46; --head-ink: #ffffff;
+  --label-bg: #ececef; --label-ink: #27272a; --th-bg: #ececef; --th-ink: #27272a;
+  --section-edge: #2563eb;
+}
+/* Steel Blue: muted steel chrome and bands, cool grey-blue title boxes */
+html[data-variant="steel"] {
+  --navy: #162b3a; --nav-bg-c: #1f3b4d; --nav-hover-c: #2a4b60;
+  --accent: #2f6f9f; --accent-strong: #245a83; --accent-wash: #e2eef7; --accent-line: #9cc2de;
+  --n-3: #edf1f4; --page: #edf1f4; --surface: #ffffff; --sunken: #f5f8fa; --wash: #f6f9fb; --line: #dce4ea; --line2: #c3d0da;
+  --band-bg: #35607a; --band-ink: #ffffff; --head-bg: #35607a; --head-ink: #ffffff;
+  --label-bg: #e1ebf2; --label-ink: #1f3b4d; --th-bg: #e1ebf2; --th-ink: #1f3b4d;
+  --section-edge: #3b82b0;
+}
+/* Slate & Cyan: dark slate chrome and bands with cyan accents */
+html[data-variant="cyan"] {
+  --navy: #0f172a; --nav-bg-c: #1e293b; --nav-hover-c: #2b3a52;
+  --accent: #0891b2; --accent-strong: #0e7490; --accent-wash: #dff6fb; --accent-line: #8fd8ea;
+  --n-3: #eef3f7; --page: #eef3f7; --surface: #ffffff; --sunken: #f5f8fb; --wash: #f6f9fc; --line: #dde5ee; --line2: #c6d2df;
+  --band-bg: #1e293b; --band-ink: #ffffff; --head-bg: #1e293b; --head-ink: #ffffff;
+  --label-bg: #dff3f8; --label-ink: #164e63; --th-bg: #dff3f8; --th-ink: #164e63;
+  --section-edge: #06b6d4;
+}
+/* Midnight: a dark theme. The grey scale runs the other way, so light text sits on dark surfaces */
+html[data-variant="midnight"] {
+  color-scheme: dark;
+  --n-0: #111a2c; --n-1: #142035; --n-2: #19263f; --n-3: #0a1120; --n-4: #24324f; --n-5: #34456b; --n-6: #5b6c8e;
+  --n-7: #8797b6; --n-8: #a6b3cd; --n-9: #c2cce0; --n-10: #dbe2ef; --n-11: #eef2f9;
+  --navy: #050a15; --nav-bg-c: #0b1324; --nav-hover-c: #17223b;
+  --accent: #4d8dff; --accent-strong: #8ab4ff; --accent-wash: #16284a; --accent-line: #2f4f86; --accent-ink: #9cc0ff;
+  --info-bg: #0f2a44; --info-line: #1f4f7a; --info-text: #a6d4ff; --info-solid: #3b9ae1;
+  --ok-bg: #0f2e22; --ok-line: #1f5c41; --ok-text: #97e3b6; --ok-solid: #2fa868;
+  --warn-bg: #33240c; --warn-line: #6b4a14; --warn-text: #f4c27a; --warn-solid: #d08a1a;
+  --caution-bg: #2f2a0c; --caution-line: #5e5414; --caution-text: #eedc7a; --caution-solid: #c9a917;
+  --error-bg: #3a1414; --error-line: #6e2a26; --error-text: #ffb3ab; --error-solid: #e0574d;
+  --done-bg: #2a1a40; --done-line: #4b3378; --done-text: #d9c4ff; --done-solid: #9a75e0;
+  --slate-bg: #0e2a36; --slate-line: #1d5466; --slate-text: #95d9f0; --slate-solid: #2ea3c8;
+  --line: #22304b; --line2: #33446a; --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --band-bg: #1b2742; --band-ink: #eef2f9; --head-bg: #1b2742; --head-ink: #eef2f9;
+  --label-bg: #1c2944; --label-ink: #c2cce0; --th-bg: #1c2944; --th-ink: #dbe2ef;
+  --section-edge: #4d8dff; --stage-current: #e6c229;
+}
+html[data-variant="midnight"] .usa-input, html[data-variant="midnight"] .usa-select, html[data-variant="midnight"] .usa-textarea {
+  background-color: var(--n-1); color: var(--ink); border-color: var(--line2); }
+html[data-variant="midnight"] .missing-item { background: var(--n-1); }
+/* Midnight: the header and side menu keep light text */
+html[data-variant="midnight"] { --nav-ink: #dbe2ef; --nav-ink2: #8a9ab8; --nav-current: #2f6fe0; --nav-current-ink: #ffffff; --nav-focus: #dbe2ef; }
+html[data-variant="midnight"] .top-bar .top-title, html[data-variant="midnight"] .top-bar .usa-button.on-dark,
+html[data-variant="midnight"] .public-bar .top-title, html[data-variant="midnight"] .proto-tag { color: #eef2f9; }
+html[data-variant="midnight"] .top-bar .usa-button.on-dark { box-shadow: inset 0 0 0 1px rgb(238 242 249 / 0.35); }
+html[data-variant="midnight"] .menu-item { color: var(--nav-ink); }
+html[data-variant="midnight"] .menu-item.on { color: #ffffff; }

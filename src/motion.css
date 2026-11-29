@@ -1,0 +1,117 @@
+/* MOTION LANGUAGE - the mechanics every visual direction shares. Timings and curves are the tokens in styles.css
+   (:root, "Motion"): --t-press, --t-pop-in/out, --t-toast-in/out, --t-expand, --t-advance, --t-list, --t-page, --t-color
+   and --ease-out / --ease-in-out / --ease-exit. Each direction scales the durations with --motion.
+   Rules: transform and opacity only (the one exception is expand/collapse, below); everything is a transition so it can
+   be interrupted, except the two one-shot entrances (page change, step fill); nothing blocks input or delays a save;
+   table-row hover, the side menu, typing and other things used dozens of times a minute don't move; and under
+   prefers-reduced-motion nothing moves at all (the block at the end). JS helpers: src/motion.tsx. */
+@layer site {
+
+/* --- 1. Press: pressables answer at once. Colours ease on hover (not motion, so not scaled by --motion). --- */
+.btn.usa-button, .icon-btn, .pill, .chip, .score-buttons button, .proto-stage, .segment-choice {
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-color) ease, color var(--t-color) ease,
+    box-shadow var(--t-color) ease, border-color var(--t-color) ease; }
+.btn.usa-button:active:not(:disabled), .icon-btn:active:not(:disabled), .pill:active:not(:disabled), .chip:active:not(:disabled),
+.score-buttons button:active:not(:disabled), .segment-choice:active { transform: scale(0.97); }
+
+/* The switch slides its knob with a transform (not `left`) */
+.toggle-track { transition: background-color var(--t-color) ease; }
+.toggle-track span { transition: transform var(--t-press) var(--ease-out); }
+.toggle input:checked + .toggle-track span { left: 2px; transform: translateX(16px); }
+
+/* Chevrons turn with the thing they open */
+.wf-head .chev { transition: transform var(--t-expand) var(--ease-out); }
+
+/* A table that is reloading dims after a beat (opacity only) */
+.table-wrap.busy { transition: opacity var(--t-color) ease var(--t-color); }
+/* The soft right edge of a wide table fades as you reach the last column (opacity only) */
+.table-frame::after { transition: opacity var(--t-color) var(--ease-out); }
+
+/* --- 2. Popovers (filters, Columns menu, picker menus) grow from their trigger and fade out fast. The filter and
+   column popovers stay mounted while closing (data-state="closed", see usePresence); the picker menu and the in-page
+   confirm (InlineConfirm) only enter.
+   Their sideways nudge onto the screen uses `translate`, so it composes with this transform. --- */
+.popover-panel, .picker-menu, .inline-confirm {
+  transform-origin: top left;
+  transition: opacity var(--t-pop-in) var(--ease-out), transform var(--t-pop-in) var(--ease-out); }
+.popover-panel.right { transform-origin: top right; }
+@starting-style { .popover-panel, .picker-menu, .inline-confirm { opacity: 0; transform: scale(0.96); } }
+.popover-panel[data-state="closed"] {
+  opacity: 0; transform: scale(0.96); pointer-events: none;
+  transition-duration: var(--t-pop-out); transition-timing-function: var(--ease-exit); }
+
+/* --- 3. Toast: in from 8px below, out as a fade. The arrival toast stays
+   mounted while it leaves (data-state="closed"). --- */
+.toast {
+  transition: opacity var(--t-toast-in) var(--ease-out), transform var(--t-toast-in) var(--ease-out); }
+@starting-style { .toast { opacity: 0; transform: translateY(8px); } }
+.toast[data-state="closed"] {
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-toast-out) var(--ease-exit); }
+/* New arrivals on the QR screen's list come in the same way */
+.fade-in { transition: opacity var(--t-toast-in) var(--ease-out), transform var(--t-toast-in) var(--ease-out); }
+@starting-style { .fade-in { opacity: 0; transform: translateY(8px); } }
+
+/* --- 4. Expand / collapse (workflow stage panels, the stage's description; <Expand> in motion.tsx).
+   THE ONE NON-TRANSFORM ANIMATION, on purpose: a panel opening has to push the content below it down, and only a
+   height change does that without a jump. It animates grid-template-rows 0fr -> 1fr (the browser interpolates the
+   track, so no measured pixel heights and no layout thrash); the inner box has min-height: 0 so it can shrink to
+   nothing, and clips only while moving (data-settled lifts the clip so a dropdown inside can spill out). --- */
+.expand { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--t-expand) var(--ease-out); }
+@starting-style { .expand { grid-template-rows: 0fr; } }
+.expand[data-state="closed"] { grid-template-rows: 0fr; transition-timing-function: var(--ease-exit); }
+.expand[data-appear="instant"] { transition: none; }   /* open when the page first draws: just there */
+.expand > .expand-inner { min-height: 0; overflow: hidden; }
+.expand[data-settled] > .expand-inner { overflow: visible; }
+
+/* The same for the <details> expanders ("Submit a new proposal", deactivated options), where the browser supports
+   animating ::details-content. The clip lifts only once it has finished opening (step-end on a discrete property). */
+.expander::details-content, .inactive-options::details-content {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-expand) var(--ease-out), content-visibility var(--t-expand) allow-discrete; }
+.expander[open]::details-content, .inactive-options[open]::details-content { grid-template-rows: 1fr; }
+.expander > :not(summary), .inactive-options > :not(summary) {
+  min-height: 0; overflow: hidden; }
+.expander[open] > :not(summary), .inactive-options[open] > :not(summary) {
+  overflow: visible; transition: overflow var(--t-expand) step-end allow-discrete; }
+
+/* --- 5. Stage advance, the signature moment. On "Save & advance" (or a decision that moves the stage) the proposal
+   page carries [data-advancing] for --t-advance. One sequence, one easing family, small offsets:
+     0-40%    the step indicator's newly reached segment fills from the left
+     20-87%   the finished stage folds to its one-line summary
+     40-100%  the next stage opens (focus has already moved to its heading; it's scrolled into view at the end)
+   The data is saved before any of this starts; the sequence only reflects it, and clicks go through throughout. --- */
+.proposal-page[data-advancing] .stage-track .usa-step-indicator__segment--current::after {
+  transform-origin: 0 50%; animation: step-fill calc(var(--t-advance) * 0.4) var(--ease-out); }
+@keyframes step-fill { from { transform: scaleX(0); } }
+.proposal-page[data-advancing] .wf-row .expand[data-state="closed"] {
+  transition-delay: calc(var(--t-advance) * 0.2); transition-duration: calc(var(--t-advance) * 0.667); }
+.proposal-page[data-advancing] .wf-row .expand[data-state="open"] {
+  transition-delay: calc(var(--t-advance) * 0.4); transition-duration: calc(var(--t-advance) * 0.6); }
+
+/* --- 6. Save feedback: the label swaps to "Saving…", then a check and "Saved"; the resting label keeps its place
+   (invisible) so the button keeps its width. --- */
+.save-label { display: inline-grid; }
+.save-label > * { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1); }
+.save-label:not([data-phase="idle"]) > .save-rest { visibility: hidden; }
+.save-state { transition: opacity var(--t-press) var(--ease-out); }
+@starting-style { .save-state { opacity: 0; } }
+
+/* --- 7. List changes: rows that move slide to their new place (useFlip in motion.tsx sets the transform inline,
+   timed by --t-list). Nothing here: listed so the language is in one place. --- */
+
+/* --- 8. Page change: the new page fades in with a 4px rise. (Showing the list again after a proposal restarts it,
+   because the list comes back from display: none.) A page opened from the side menu doesn't animate. --- */
+.page-enter:not([data-quiet]), .main > .proposal-page { animation: page-in var(--t-page) var(--ease-out); }
+/* Side-menu clicks are used dozens of times a day: those pages just appear (data-quiet, set by App.tsx) */
+@keyframes page-in { from { opacity: 0; translate: 0 4px; } }
+
+/* --- 9. Reduced motion: every duration to zero (so every transition and entrance is instant), and no press scale. --- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0; }
+  .btn.usa-button:active:not(:disabled), .icon-btn:active:not(:disabled), .pill:active:not(:disabled), .chip:active:not(:disabled),
+  .score-buttons button:active:not(:disabled), .segment-choice:active { transform: none; }
+  .page-enter, .main > .proposal-page, .proposal-page[data-advancing] .stage-track .usa-step-indicator__segment--current::after { animation: none; }
+}
+
+}
