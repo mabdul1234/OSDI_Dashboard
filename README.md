@@ -7,6 +7,8 @@ sanctioning, to execution and delivery.
 Built by the University of Maryland **QUEST Honors Program 490H capstone team** (Fall 2026) as a working prototype for
 NASA Goddard OSDI. Every work item in it is invented sample data.
 
+**Live demo:** [osdi-dashboard-iota.vercel.app](https://osdi-dashboard-iota.vercel.app)
+
 ![The Dashboard](docs/screenshots/dashboard.png)
 
 > **Prototype.** This is a student-built demonstration, not an official NASA system. The NASA insignia shown in the
