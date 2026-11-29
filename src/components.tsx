@@ -848,7 +848,7 @@ export function Pills({ field, options, picked, onChange, disabled = false }: {
 export interface FilterState { picked: Record<string, string[]>; search: string }
 export const emptyFilters: FilterState = { picked: {}, search: "" };
 
-const FILTER_LABELS: Record<string, string> = { "Sponsor Area / Target": "Sponsor Area" };
+const FILTER_LABELS: Record<string, string> = { "Sponsor Area / Target": "Sponsor Area", "Next step": "Next Step" };
 
 /** Filter buttons above a table, each opening a set of bubbles to pick from, plus the active-filter bar.
  * `more`: filters behind "More filters (n)", a second row of the same buttons (it opens by itself while one is in use).

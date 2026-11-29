@@ -122,7 +122,7 @@ export function WorkflowPage({ person, flash }: PageProps) {
         {(error || (dirty && problem)) && <Message kind="error">{error ?? problem}</Message>}
         <div className="wf-actions">
           <button className="btn primary usa-button" disabled={!dirty || busy} onClick={save}>
-            {busy ? "Saving…" : asking && removed.length ? "Move them and save" : `Save as version ${base.version + 1}`}
+            {busy ? "Saving…" : asking && removed.length ? "Move Them and Save" : `Save as Version ${base.version + 1}`}
           </button>
           <button className="btn usa-button usa-button--outline" disabled={!draft || busy} onClick={() => { setDraft(null); setAsking(false); setError(null); setMoves({}); }}>Discard Changes</button>
           {!dirty && <span className="caption">No unsaved changes.</span>}
@@ -216,7 +216,7 @@ function StageEditor({ stage: s, no, last, usedFields, count, onChange, onMove, 
               <option value="">Add a field…</option>
               {STAGE_FIELDS.filter((n) => !usedFields.has(n)).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
-            <button type="button" className="btn usa-button usa-button--outline" disabled={!adding} onClick={() => { onChange({ fields: [...s.fields, { name: adding, required: true }] }); setAdding(""); }}>Add field</button>
+            <button type="button" className="btn usa-button usa-button--outline" disabled={!adding} onClick={() => { onChange({ fields: [...s.fields, { name: adding, required: true }] }); setAdding(""); }}>Add Field</button>
           </div>
         </div>
       </>}

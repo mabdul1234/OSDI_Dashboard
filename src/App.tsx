@@ -276,7 +276,7 @@ function Shell({ route, person, setPerson }: { route: string; person: string; se
   );
   // On the phone's menu button it sits beside the current page's name, so it says whose count it is: "14 need you"
   const toggleCount = waiting > 0 && (
-    <span className="badge usa-tag queue"><span className="sr-only">, </span>{waiting} tasks</span>
+    <span className="badge usa-tag queue"><span className="sr-only">, </span>{waiting} {waiting === 1 ? "task" : "tasks"}</span>
   );
   return (
     <>
@@ -342,7 +342,7 @@ function Shell({ route, person, setPerson }: { route: string; person: string; se
           {current === "settings/workflow" && <WorkflowPage {...props} />}
           {current === "settings/lists" && <ListsPage {...props} title="Lists" />}
           {current === "settings/people" && <Permissions {...props} title="People & Access" />}
-          {here === "mine" && <MyProposals {...props} title="My work" formOpen={current === "mine/new"}
+          {here === "mine" && <MyProposals {...props} title="My Work" formOpen={current === "mine/new"}
             setFormOpen={(open) => go(open ? "mine/new" : "mine")} />}
         </div>
         {openId && <ProposalPage key={openId} id={Number(openId)} {...props} onBack={closeProposal} backLabel={name} />}
@@ -511,7 +511,7 @@ function PersonMenu({ person, onPerson, palette, onPalette }: {
         <div ref={presence.ref} id="person-menu" className="popover-panel right person-panel" data-state={presence.state} {...inertWhile(presence.closing)}>
           {switcher && (
             <>
-              <p className="menu-head" id="viewing-as">Demo · viewing as</p>
+              <p className="menu-head" id="viewing-as">Demo · Viewing As</p>
               <ul className="person-list" aria-labelledby="viewing-as">
                 {Object.entries(PEOPLE).map(([name, info]) => (
                   <li key={name}>

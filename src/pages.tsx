@@ -659,7 +659,6 @@ function NewProposalForm({ person, flash, onClose, staff = false }: PageProps & 
             <input className="usa-input" id={`${piHelp}-pi`} type="text" required maxLength={200} value={pi}
               aria-invalid={piBad ? true : undefined} aria-describedby={piBad ? `${piHelp} ${errorId}` : piHelp}
               onChange={(e) => setPi(e.target.value)} />
-            <span className="help" id={piHelp}>You can still edit it while it's Pending, whoever the PI is.</span>
           </div>
         )}
         <label className="input-box">
@@ -745,7 +744,7 @@ function PortfolioTable({ person }: PageProps) {
     </label>
   ) : null;
   const empty = allSfas.allowed && !allSfas.on && mySfas?.length
-    ? `Nothing in ${mySfas.join(" or ")} yet. Switch on All SFAs to see every SFA's work (view only).`
+    ? `Nothing in ${mySfas.join(" or ")} yet.`
     : "No active work yet. Accepted work appears here.";
   return (
     <>
@@ -798,7 +797,7 @@ export function Archive({ person }: PageProps) {
   const clearShown = () => table.setFilters({ search: "", picked: Object.fromEntries(Object.entries(table.filters.picked).filter(([f]) => !known.has(f))) });
   const viewOnly = allSfas.on && mySfas ? (p: Proposal) => !asList(p.SFA).some((s) => mySfas.includes(s)) : undefined;
   const empty = allSfas.allowed && !allSfas.on && mySfas?.length
-    ? `Nothing in ${mySfas.join(" or ")} is closed yet. Switch on All SFAs to see every SFA's closed work (view only).`
+    ? `Nothing in ${mySfas.join(" or ")} is closed yet.`
     : "Nothing is closed yet.";
   return (
     <>
@@ -863,7 +862,7 @@ export function IdeaBank({ person }: PageProps) {
   const clearShown = () => table.setFilters({ search: "", picked: Object.fromEntries(Object.entries(table.filters.picked).filter(([f]) => !known.has(f))) });
   const viewOnly = allSfas.on && mySfas ? (p: Proposal) => !asList(p.SFA).some((s) => mySfas.includes(s)) : undefined;
   const empty = allSfas.allowed && !allSfas.on && mySfas?.length
-    ? `No ideas parked in ${mySfas.join(" or ")}. Switch on All SFAs to see every SFA's ideas (view only).`
+    ? `No ideas parked in ${mySfas.join(" or ")}.`
     : "No ideas are parked as Future Potential.";
   return (
     <>

@@ -2,7 +2,7 @@
 // put on a projector (VITE_STUDENT_QR), and the "Sign-in needed" page shown when nobody is signed in.
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { APP_TITLE, NOT_SURE, SFAS } from "./config";
+import { APP_TITLE, NOT_SURE, PROTOTYPE_TAG, SFAS } from "./config";
 import { Icon, IntakeFields, Logo, Message, initialValues } from "./components";
 import { FormError, fieldsIn, formatDate, isEmail } from "./logic";
 import { SUBMITTED_MESSAGE, cleanedProposal } from "./pages";
@@ -25,7 +25,7 @@ export function SignedOutPage() {
   useEffect(() => { document.title = `Sign-in needed · ${APP_TITLE}`; }, []);
   return (
     <div className="public">
-      <header className="public-bar usa-header"><p className="top-title"><Logo />{APP_TITLE}</p></header>
+      <header className="public-bar usa-header"><p className="top-title"><Logo />{APP_TITLE}{PROTOTYPE_TAG && <span className="proto-tag">Prototype</span>}</p></header>
       <main className="public-main" id="main-content">
         <h1>Sign-in needed</h1>
         <p>This copy of the dashboard can't tell who you are yet, so it shows no work.</p>
@@ -78,7 +78,7 @@ export function SubmitPage() {
 
   return (
     <div className="public">
-      <header className="public-bar usa-header"><p className="top-title"><Logo />{APP_TITLE}</p></header>
+      <header className="public-bar usa-header"><p className="top-title"><Logo />{APP_TITLE}{PROTOTYPE_TAG && <span className="proto-tag">Prototype</span>}</p></header>
       <main className="public-main">
         {done ? (
           <div className="card thanks">
@@ -140,7 +140,7 @@ export function QrPage() {
     <div className="public">
       <header className="public-bar usa-header">
         <a href="#/" className="back"><Icon name="dashboard" /> Back to the Dashboard</a>
-        <p className="top-title"><Logo />{APP_TITLE}</p>
+        <p className="top-title"><Logo />{APP_TITLE}{PROTOTYPE_TAG && <span className="proto-tag">Prototype</span>}</p>
       </header>
       <main className="qr-main">
         <section className="card qr-card">

@@ -184,7 +184,7 @@ export function FilesSection({ proposal: p, person, access, flash }: {
           {/* one row: add files, or a link's title, address and Add link */}
           <div className="file-add-row">
             <label className={"btn usa-button usa-button--outline file-pick" + (full ? " disabled" : "")} title={full ? FULL : undefined}>
-              Add files…
+              Add Files…
               <input ref={input} type="file" multiple accept={ACCEPT} disabled={busy || full} onChange={(e) => upload(e.target.files)}
                 aria-label="Add files (PDF, Word or Excel, up to 25 MB each)" title={full ? FULL : undefined} />
             </label>
@@ -192,14 +192,14 @@ export function FilesSection({ proposal: p, person, access, flash }: {
               <input className="usa-input" type="text" placeholder="Link title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Link title" />
               <input className="usa-input" type="url" placeholder="https://…" maxLength={500} value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Link address" />
               <span title={full ? FULL : undefined}>
-                <button type="button" className="btn usa-button usa-button--outline" disabled={busy || full} onClick={link} title={full ? FULL : undefined}>Add link</button>
+                <button type="button" className="btn usa-button usa-button--outline" disabled={busy || full} onClick={link} title={full ? FULL : undefined}>Add Link</button>
               </span>
             </div>
           </div>
           {!proposer && (
             <span className="share-check usa-checkbox">
               <input className="usa-checkbox__input" id={`share-${p.ID}`} type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
-              <label className="usa-checkbox__label" htmlFor={`share-${p.ID}`}>Share with the proposer</label>
+              <label className="usa-checkbox__label" htmlFor={`share-${p.ID}`}>Share With the Proposer</label>
             </span>
           )}
           {busy && <span className="caption">Uploading…</span>}
@@ -259,13 +259,13 @@ export function AttachmentsStep({ items, setItems }: { items: Attachment[]; setI
         </ul>
       )}
       <label className="btn usa-button usa-button--outline file-pick">
-        Add files…
+        Add Files…
         <input ref={input} type="file" multiple accept={ACCEPT} onChange={(e) => pick(e.target.files)} aria-label="Attach files" />
       </label>
       <div className="file-link-form">
         <input className="usa-input" type="text" placeholder="Link title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Link title" />
         <input className="usa-input" type="url" placeholder="https://…" maxLength={500} value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Link address" />
-        <button type="button" className="btn usa-button usa-button--outline" onClick={addOne}>Add link</button>
+        <button type="button" className="btn usa-button usa-button--outline" onClick={addOne}>Add Link</button>
       </div>
       {error && <Message kind="error">{error}</Message>}
     </fieldset>

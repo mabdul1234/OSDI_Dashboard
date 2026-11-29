@@ -27,7 +27,7 @@ html[data-variant="steel"] {
 /* Slate & Cyan: dark slate chrome and bands with cyan accents */
 html[data-variant="cyan"] {
   --navy: #0f172a; --nav-bg-c: #1e293b; --nav-hover-c: #2b3a52;
-  --accent: #0891b2; --accent-strong: #0e7490; --accent-wash: #dff6fb; --accent-line: #8fd8ea;
+  --accent: #0e7490; --accent-strong: #155e75; --accent-wash: #dff6fb; --accent-line: #8fd8ea;
   --n-3: #eef3f7; --page: #eef3f7; --surface: #ffffff; --sunken: #f5f8fb; --wash: #f6f9fc; --line: #dde5ee; --line2: #c6d2df;
   --band-bg: #1e293b; --band-ink: #ffffff; --head-bg: #1e293b; --head-ink: #ffffff;
   --label-bg: #dff3f8; --label-ink: #164e63; --th-bg: #dff3f8; --th-ink: #164e63;
@@ -62,3 +62,9 @@ html[data-variant="midnight"] .public-bar .top-title, html[data-variant="midnigh
 html[data-variant="midnight"] .top-bar .usa-button.on-dark { box-shadow: inset 0 0 0 1px rgb(238 242 249 / 0.35); }
 html[data-variant="midnight"] .menu-item { color: var(--nav-ink); }
 html[data-variant="midnight"] .menu-item.on { color: #ffffff; }
+/* Midnight: the design system hard-codes dark table and alert text; keep it light */
+html[data-variant="midnight"] { --hds-palette-text: var(--ink); }
+html[data-variant="midnight"] .usa-table, html[data-variant="midnight"] .usa-table td, html[data-variant="midnight"] .usa-table th,
+html[data-variant="midnight"] .usa-alert, html[data-variant="midnight"] .usa-alert__text,
+html[data-variant="midnight"] .usa-alert .usa-button--outline { color: var(--ink); }
+html[data-variant="midnight"] .stage-step.current .step-num, html[data-variant="midnight"] .wf-row.current .wf-mark { color: #0b192a; }

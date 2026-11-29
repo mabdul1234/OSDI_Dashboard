@@ -116,7 +116,7 @@ function ProposalView({ proposal: p, access, person, flash, onBack, back }: Page
         <p className="proposal-eyebrow">#{p.ID}</p>
         <h1>{String(p.Title)}</h1>
       </header>
-      {!proposer && <MissingInfo proposal={p} viewer={viewer} reveal={reveal} />}
+      {!proposer && <MissingInfo proposal={p} viewer={viewer} reveal={reveal} core={isCoreTeam(person)} />}
       <SectionNav page={page} showAll={showAll} onShowAll={setShowAll} />
       {!canSee(person, p, access) && !isSubmitter(person, p) && (
         <Message kind="info">View only: this work isn't in your SFA ({(viewer ?? []).join(", ")}), so you can't change it.</Message>
@@ -179,7 +179,7 @@ function SectionNav({ page, showAll, onShowAll }: { page: React.RefObject<HTMLDi
       if (clicked.current && Date.now() < clicked.current.until) { setActive(clicked.current.id); return; }
       clicked.current = null;
       // a section counts as "being read" once its top passes just under the pinned bar
-      const line = (bar.current?.getBoundingClientRect().bottom ?? 120) + 32;
+      const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 120) + 16;
       let cur: string | null = sections[0]?.id ?? null;
       for (const s of sections) { const el = document.getElementById(s.id); if (el && el.getBoundingClientRect().top <= line) cur = s.id; }
       // at the very bottom the last section may never reach the top: it's the one being read
@@ -285,13 +285,13 @@ function StageTracker({ proposal, viewer, onSelect, inCard = false, extra }: {
 
 /** "Missing Info" above the Overview: every required field still empty in the current stage and earlier ones. Each is a
  * link that opens its stage in the Workflow and puts the cursor in the field. */
-function MissingInfo({ proposal: p, viewer, reveal }: {
-  proposal: Proposal; viewer: ViewerSfas; reveal: (stage: number, field?: string) => void;
+function MissingInfo({ proposal: p, viewer, reveal, core }: {
+  proposal: Proposal; viewer: ViewerSfas; reveal: (stage: number, field?: string) => void; core: boolean;
 }) {
   if (isPending(p) || p.Status !== "Active") return null;
   const current = workflowOf(p, viewer).find((s) => s.status === "current");
   const items = [...earlierGaps(p, viewer), ...(current ? [current] : [])]
-    .flatMap((s) => s.missing.map((f) => ({ stage: s.no, field: f.name })));
+    .flatMap((s) => s.missing.filter((f) => !f.coreOnly || core).map((f) => ({ stage: s.no, field: f.name })));
   if (!items.length) return null;
   return (
     <div className="missing-banner" role="note" aria-label="Missing information">
@@ -441,7 +441,7 @@ function SectionShell({ title, editor, children, extraHead }: {
       {editor.editing && (
         <div className="section-actions">
           {editor.error && <Message kind="error">{editor.error}</Message>}
-          <button className="btn primary usa-button" disabled={editor.saving} onClick={editor.save}><SaveLabel phase={editor.saving ? "saving" : "idle"}>Save changes</SaveLabel></button>
+          <button className="btn primary usa-button" disabled={editor.saving} onClick={editor.save}><SaveLabel phase={editor.saving ? "saving" : "idle"}>Save Changes</SaveLabel></button>
           <button className="btn-tertiary usa-button usa-button--unstyled" onClick={editor.cancel}>Cancel</button>
         </div>
       )}
@@ -603,7 +603,7 @@ function StrategicSection({ proposal, person, flash, canEdit: canEditAny, showEv
       <div className="score-summary">
         <ScoreChip proposal={working} long />
         {SCORE_DOMAINS.map((d) => (
-          <span key={d.name} className="domain-average" title={d.question}>
+          <span key={d.name} className="domain-average">
             {d.name.replace(/^[A-Z] - /, "")} <b className="tnum">{domainAverage(d.name)}</b>
           </span>
         ))}
@@ -636,7 +636,6 @@ function StrategicSection({ proposal, person, flash, canEdit: canEditAny, showEv
                     <div className="score-buttons" role="radiogroup" aria-label={`${c.key} ${c.name}`}>
                       {[1, 2, 3, 4, 5].map((v) => (
                         <button key={v} type="button" role="radio" aria-checked={n === v} className={n === v ? "on" : ""}
-                          title={c.anchors[5 - v]}
                           onClick={() => editor.setValues({ ...editor.values, [name]: n === v ? "" : String(v) })}>{v}</button>
                       ))}
                     </div>
@@ -724,7 +723,6 @@ function RankRow({ proposal: p, sfa, person, flash }: { proposal: Proposal; sfa:
       <div className="rank-text">
         <Bubble field="SFA" value={sfa} />
         {rank !== null ? <b>Ranked #{rank}{of} in {sfa}</b> : <span>Not ranked in {sfa}{info.data ? ` (${info.data.ranked.length}${of} ranked)` : ""}</span>}
-        {!active && <span className="caption">· only active work is ranked</span>}
       </div>
       {editable && (
         <form className="rank-edit" onSubmit={(e) => { e.preventDefault(); ask(Number(value)); }}>
@@ -782,11 +780,11 @@ function IntakeReview({ proposal, person, flash, onDone }: {
           <div className="input-label">Delegate to SFA(s) *</div>
           <Pills field="SFA" options={SFAS} picked={sfas} onChange={setSfas} />
           <label className="input-box intake-note">
-            <span className="input-label">Intake Notes (why it was accepted)</span>
+            <span className="input-label">Intake Notes</span>
             <textarea className="usa-textarea" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </label>
           <button className="btn primary usa-button" disabled={busy || !sfas.length} onClick={() => decide(true)}>
-            <Icon name="check" /> Accept &amp; delegate to {sfas.length ? sfas.join(" + ") : "SFA"}
+            <Icon name="check" /> Accept &amp; Delegate to {sfas.length ? sfas.join(" + ") : "SFA"}
           </button>
         </div>
         <div className="decline">

@@ -74,8 +74,8 @@ export function matchesVisibility(proposal: Proposal, vis: Visibility): boolean 
 export const isCoreTeam = (person: string) => CORE_TEAM.includes(person);
 export const isProposer = (person: string) => PEOPLE[person].edits === "proposal";
 export const isPending = (p: Proposal) => p["Intake Decision"] === INTAKE_PENDING || p.Status === PENDING_INTAKE;
-/** Where a closed status lives: "the Idea bank" for Future Potential, otherwise "the Archive". */
-export const closedHome = (status: string) => (status === "Future Potential" ? "the Idea bank" : "the Archive");
+/** Where a closed status lives: "the Idea Bank" for Future Potential, otherwise "the Archive". */
+export const closedHome = (status: string) => (status === "Future Potential" ? "the Idea Bank" : "the Archive");
 /** Closed (Future Potential, Rejected or Completed): the Archive (Future Potential also in the Idea bank) */
 export const isArchived = (p: Proposal) => !isPending(p) && CLOSED_STATUSES.includes(String(p.Status));
 export const isCompleted = (p: Proposal) => p.Status === "Completed";

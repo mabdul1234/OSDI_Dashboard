@@ -4,7 +4,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { EVALUATION_CHOICES, Field, GATE_APPROVALS, GATE_CHOICES, OTHER_OUTCOME } from "./config";
 import { FormInputs, FormValues, Icon, InlineConfirm, Message, SaveLabel, ShowFields, initialValues } from "./components";
-import { Access, Proposal, Value, cleanValue, closedHome, formatDate, isCoreTeam, isProposer, dashed } from "./logic";
+import { Access, Proposal, Value, cleanValue, closedHome, formatDate, isCoreTeam, isFinished, isProposer, dashed } from "./logic";
 /** A date ("2026-06-06") or a timestamp as people read it ("Jun 6, 2026"), kept on one line. */
 const whenText = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? formatDate(v) : localDate(v)).replace(/ /g, "\u00a0");
 /** A timestamp as a date in the viewer's own time zone ("Nov 11, 2026"). */
@@ -46,7 +46,15 @@ function decisionOf(p: Proposal, s: StageInfo, activity: Activity[] | undefined)
     const text = logged ? String(logged) : s.decision === "evaluation" ? "Proceed" : GATE_APPROVALS.includes(last) ? last : "Approved";
     return { text, tone: "ok", at: entry?.at ?? null, by: entry?.actor ?? null };
   }
-  if (s.status === "current" && s.decision === "gate" && p["Last Gate Decision"] === "Deferred") return { text: "Deferred", tone: "warn" };
+  if (s.status === "current") {
+    const last = String(p["Last Gate Decision"] ?? "");
+    const stopped = p.Status === "Rejected" || p.Status === "Future Potential";
+    const text = stopped ? (last === "Rejected" || last === "Future Potential" ? last : String(p.Status))
+      : s.decision === "gate" && last === "Deferred" ? "Deferred" : "";
+    if (!text) return null;
+    const entry = activity?.find((a) => ["gate_rejected", "gate_archived", "gate_deferred"].includes(a.action));
+    return { text, tone: text === "Rejected" ? "bad" : "warn", at: entry?.at ?? null, by: entry?.actor ?? null };
+  }
   return null;
 }
 
@@ -349,7 +357,7 @@ function StagePanel({ stage: s, proposal: p, person, canEdit, canAdvance: canWor
           <div className="grid2">
             {/* every choice visible: a radio group drawn as segmented buttons (arrow keys move between them) */}
             <fieldset className="decision-choices">
-              <legend className="input-label">{evaluation ? "Decision *" : "Gate decision *"}</legend>
+              <legend className="input-label">{evaluation ? "Decision *" : "Gate Decision *"}</legend>
               <div className="segmented">
                 {choices.map((c) => (
                   <label key={c} className={"segment-choice" + (decision === c ? " on" : "")}>
@@ -383,7 +391,7 @@ function StagePanel({ stage: s, proposal: p, person, canEdit, canAdvance: canWor
           </label>
           {!s.gate && (
             <button className="btn usa-button usa-button--outline" disabled={busy || !skipReason.trim()} onClick={() => saveAndAdvance(skipReason)}>
-              <SaveLabel phase={phase("skip")}>Advance to {next.name} anyway</SaveLabel>
+              <SaveLabel phase={phase("skip")}>Advance to {next.name} Anyway</SaveLabel>
             </button>
           )}
           <button type="button" className="link-button" onClick={() => { setSkipping(false); setSkipReason(""); }}>Cancel</button>
@@ -406,7 +414,7 @@ function StagePanel({ stage: s, proposal: p, person, canEdit, canAdvance: canWor
           ) : canAdvance && next && !missingNow.length ? (
             <>
               <button className="btn primary usa-button" disabled={busy} onClick={() => saveAndAdvance()}>
-                <SaveLabel phase={phase("advance")}>Save &amp; advance to {next.name} →</SaveLabel>
+                <SaveLabel phase={phase("advance")}>Save &amp; Advance to {next.name} →</SaveLabel>
               </button>
               {editable.length > 0 && <button className="btn-tertiary usa-button usa-button--unstyled" disabled={busy} onClick={() => saveOnly()}>
                 <SaveLabel phase={phase("save")}>Save</SaveLabel>
@@ -431,7 +439,7 @@ function StagePanel({ stage: s, proposal: p, person, canEdit, canAdvance: canWor
         </div>
       )}
       {confirming === "reject" && decision === "Rejected" && (
-        <InlineConfirm danger busy={busy} returnTo={primaryRef} confirmLabel="Reject and close"
+        <InlineConfirm danger busy={busy} returnTo={primaryRef} confirmLabel="Reject and Close"
           title={<>Reject “{String(p.Title)}” at {dashed(s.name)}?</>}
           onCancel={() => setConfirming(null)} onConfirm={() => recordGate()}>
           It leaves the workflow and moves to the Archive as Rejected, with your Archive Reason. Only the Core Team can
@@ -439,10 +447,10 @@ function StagePanel({ stage: s, proposal: p, person, canEdit, canAdvance: canWor
         </InlineConfirm>
       )}
       {confirming === "reject" && evaluation && decision === "Future Potential" && (
-        <InlineConfirm busy={busy} returnTo={primaryRef} confirmLabel="Move to the Idea bank"
-          title={<>Move “{String(p.Title)}” to the Idea bank as Future Potential?</>}
+        <InlineConfirm busy={busy} returnTo={primaryRef} confirmLabel="Move to the Idea Bank"
+          title={<>Move “{String(p.Title)}” to the Idea Bank as Future Potential?</>}
           onCancel={() => setConfirming(null)} onConfirm={() => recordGate()}>
-          This moves it to the Idea bank as Future Potential, with your Archive Reason, and it leaves the workflow. Only
+          This moves it to the Idea Bank as Future Potential, with your Archive Reason, and it leaves the workflow. Only
           the Core Team can bring it back, through Return to Intake.
         </InlineConfirm>
       )}
@@ -500,7 +508,7 @@ function IntakePanel({ proposal: p, person, flash }: { proposal: Proposal; perso
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { if (!editing) setNotes(String(p["Intake Notes"] ?? "")); }, [p, editing]);
-  const canWrite = isCoreTeam(person);
+  const canWrite = isCoreTeam(person) && !isFinished(p);
   async function save() {
     setBusy(true);
     try {
@@ -530,7 +538,7 @@ function IntakePanel({ proposal: p, person, flash }: { proposal: Proposal; perso
         {box("Date", p["Intake Date"] ? formatDate(p["Intake Date"]) : "—")}
         {box("Suggested SFA", p["Suggested SFA"] ? String(p["Suggested SFA"]) : "—")}
         <div className="field-view wide">
-          <div className="f-label">Intake Notes (why it was accepted)</div>
+          <div className="f-label">Intake Notes</div>
           <div className="f-value">
             {editing ? (
               <textarea className="usa-textarea" rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)}
