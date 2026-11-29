@@ -1423,6 +1423,15 @@ alter table user_prefs enable row level security;
 drop policy if exists "demo prefs" on user_prefs;
 create policy "demo prefs" on user_prefs for all to anon using (true) with check (true);
 
+-- TABLE ACCESS for the app's public (anon) key. Newer Supabase projects don't grant these by default; the row-level
+-- security policies above still decide which rows and changes are allowed.
+grant usage on schema public to anon;
+grant select, insert on proposals to anon;
+grant select on proposal_activity, workflow_history to anon;
+grant select, insert, update on settings to anon;
+grant select, insert, update, delete on user_prefs to anon;
+grant usage, select on all sequences in schema public to anon;
+
 -- Send every change to open dashboards right away.
 do $$ begin
   alter publication supabase_realtime add table proposals;
